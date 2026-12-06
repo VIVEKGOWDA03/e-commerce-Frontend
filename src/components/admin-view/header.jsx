@@ -1,46 +1,67 @@
-
-// Adminheader.jsx
-import { logoutUser, resetTokenAndCredentials } from "@/store/auth-slice";
-import { Menu, LogOut } from "lucide-react"; // Changed AlignJustify to Menu for a more common icon
 import React from "react";
-import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
+import { LogOut, Menu } from "lucide-react";
+import { resetTokenAndCredentials } from "@/store/auth-slice";
+import { AdminSidebarMenuItems } from "@/config";
+import { btn } from "./adminUtils";
 
 const Adminheader = ({ setOpen }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const { user } = useSelector((state) => state.auth);
+
+  const pageTitle =
+    AdminSidebarMenuItems.find((item) => pathname.startsWith(item.path))
+      ?.label || "Admin";
+  const name = user?.userName || "Admin";
+  const initials = name
+    .split(/\s+/)
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   function handleLogout() {
-    // dispatch(logoutUser()); // Keep this commented if resetTokenAndCredentials is preferred
     dispatch(resetTokenAndCredentials());
     sessionStorage.clear();
     navigate("/auth/login");
   }
 
   return (
-    <header className="flex items-center justify-between px-4 py-3 bg-white border-b border-gray-200 shadow-sm font-roboto"> {/* Refined styling */}
-      {/* Toggle Sidebar Button */}
+    <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-neutral-200 bg-white/90 px-4 backdrop-blur sm:px-6 lg:px-8">
       <button
+        type="button"
         onClick={() => setOpen(true)}
-        className="lg:hidden p-2 rounded-md hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors duration-200"
-        aria-label="Toggle Menu"
+        className={`${btn.icon} lg:hidden`}
+        aria-label="Open navigation menu"
       >
-        <Menu className="w-6 h-6 text-gray-700" /> {/* Icon for mobile menu */}
+        <Menu className="h-6 w-6" aria-hidden="true" />
       </button>
 
-      {/* Admin Title/Logo (Optional - can be added here) */}
-      <div className="flex-1 text-center lg:text-left">
-        <h1 className="text-xl font-bold text-gray-800">Admin Panel</h1>
-      </div>
+      <h2 className="flex-1 truncate text-lg font-semibold text-neutral-900">
+        {pageTitle}
+      </h2>
 
-      {/* Logout Button */}
-      <div className="flex justify-end">
-        <button
-          onClick={handleLogout}
-          className="inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium bg-red-500 text-white shadow-md hover:bg-red-600 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-red-400"
-        >
-          <LogOut className="w-5 h-5" />
-          Logout
+      <div className="flex items-center gap-3">
+        <div className="hidden items-center gap-3 sm:flex">
+          <span
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-900 text-xs font-semibold text-yellow-400"
+            aria-hidden="true"
+          >
+            {initials}
+          </span>
+          <div className="leading-tight">
+            <p className="text-sm font-medium text-neutral-900">{name}</p>
+            <p className="text-xs capitalize text-neutral-500">
+              {user?.role || "admin"}
+            </p>
+          </div>
+        </div>
+        <button type="button" onClick={handleLogout} className={btn.secondary}>
+          <LogOut className="h-4 w-4" aria-hidden="true" />
+          <span className="hidden sm:inline">Log out</span>
         </button>
       </div>
     </header>

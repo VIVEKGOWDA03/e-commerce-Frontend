@@ -1,9 +1,9 @@
-import React, { useEffect, useRef } from "react";
-import { Label } from "../ui/label";
-import { Input } from "../ui/input";
-import { FileIcon, UploadCloudIcon, XIcon } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
-import { Skeleton } from "../ui/skeleton";
+import { AlertCircle, Loader2, UploadCloud } from "lucide-react";
+import { btn } from "./adminUtils";
+
+const baseUrl = import.meta.env.VITE_SHOP_APP_API_BASE_URL;
 
 const ProductImageUploade = ({
   imageFile,
@@ -12,102 +12,153 @@ const ProductImageUploade = ({
   setUploadedImageUrl,
   setImageLoadingState,
   imageLoadingState,
-  isEditMode,
-  isCustomStyling = false,
+  isEditMode = false,
+  hint = "PNG, JPG or WebP.",
 }) => {
   const inputRef = useRef(null);
-  const baseUrl = import.meta.env.VITE_SHOP_APP_API_BASE_URL;
+  const [error, setError] = useState("");
+  const [dragging, setDragging] = useState(false);
 
-  function handleImageFileChange(event) {
-    console.log(event.target.files);
-    const selectedFile = event.target.files?.[0];
-    if (selectedFile) setImageFile(selectedFile);
+  function pickFile(file) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("Please choose an image file (PNG, JPG or WebP).");
+      return;
+    }
+    setError("");
+    setImageFile(file);
   }
-  function handleDragOver(event) {
+
+  function handleChange(event) {
+    pickFile(event.target.files?.[0]);
+    // allow re-selecting the same file later
+    event.target.value = "";
+  }
+
+  function handleDrop(event) {
     event.preventDefault();
+    setDragging(false);
+    pickFile(event.dataTransfer.files?.[0]);
   }
-  function handelDrop(event) {
-    event.preventDefault();
-    const droppedFile = event.dataTransfer.files?.[0];
-    if (droppedFile) setImageFile(droppedFile);
-  }
-  function handleRemoveImage() {
+
+  function handleRemove() {
     setImageFile(null);
-    if (inputRef.current) {
-      inputRef.current.value = "";
-    }
+    setUploadedImageUrl("");
+    setError("");
   }
-  // console.log(imageFile);
-  async function uploadImageToCloudinary() {
-    setImageLoadingState(true);
-    const data = new FormData();
-    data.append("my_file", imageFile);
-    const response = await axios.post(
-      ` ${baseUrl}/api/admin/products/upload-image`,
-      data
-    );
-    console.log(response.data, "response.data");
 
-    if (response?.data?.success) {
-      setUploadedImageUrl(response.data.result.url);
-      setImageLoadingState(false);
-    }
-  }
   useEffect(() => {
-    if (imageFile !== null) uploadImageToCloudinary();
+    if (imageFile === null) return;
+
+    let cancelled = false;
+    async function upload() {
+      setImageLoadingState(true);
+      setError("");
+      try {
+        const data = new FormData();
+        data.append("my_file", imageFile);
+        const response = await axios.post(
+          `${baseUrl}/api/admin/products/upload-image`,
+          data
+        );
+        if (cancelled) return;
+        if (response?.data?.success) {
+          setUploadedImageUrl(response.data.result.url);
+        } else {
+          setError("Upload failed. Please try again.");
+        }
+      } catch {
+        if (!cancelled) setError("Upload failed. Please try again.");
+      } finally {
+        if (!cancelled) setImageLoadingState(false);
+      }
+    }
+    upload();
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [imageFile]);
-  // console.log(isEditMode);
 
   return (
-    <div
-      className={`w-full ${isCustomStyling ? " " : "max-w-md mx-auto mt-4"} `}
-    >
-      <Label className="text-lg font-semibold mb-2 block">Upload Image</Label>
-      <div
-        onDragOver={handleDragOver}
-        onDrop={handelDrop}
-        className={`${
-          isEditMode ? "opacity-40" : ""
-        } border-2 border-dashed rounded-lg p-4`}
-      >
-        <Input
-          id="image-upload"
-          type="file"
-          className="hidden"
-          ref={inputRef}
-          onChange={handleImageFileChange}
-          disable={isEditMode}
-        ></Input>
-        {!imageFile ? (
-          <Label
-            htmlFor="image-upload"
-            className={`${
-              isEditMode ? "cursor-not-allowed" : ""
-            } flex flex-col items-center justify-center h-32 cursor-pointer`}
-          >
-            <UploadCloudIcon className="w-10 h-10 text-muted-foreground mb-2" />
-            <span>Drag & drop or click to upload</span>
-          </Label>
-        ) : imageLoadingState ? (
-          <Skeleton className="h-10 bg-green-100" />
-        ) : (
-          <div className="flex items-center justify-between">
-            <div className="flex items-center ">
-              <FileIcon className="w-8 h-8 text-primary mr-2" />
-            </div>
-            <p className="text-sm font-medium">{imageFile.name}</p>
+    <div>
+      <span className="mb-1.5 block text-sm font-medium text-neutral-800">
+        Image
+      </span>
+
+      <input
+        id="admin-image-upload"
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        onChange={handleChange}
+      />
+
+      {imageLoadingState ? (
+        <div className="flex h-44 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-300 bg-neutral-50 text-sm text-neutral-600">
+          <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
+          Uploading…
+        </div>
+      ) : uploadedImageUrl ? (
+        <div className="overflow-hidden rounded-xl border border-neutral-200">
+          <img
+            src={uploadedImageUrl}
+            alt="Selected upload preview"
+            className="h-44 w-full bg-neutral-100 object-contain"
+          />
+          <div className="flex items-center justify-end gap-2 border-t border-neutral-200 bg-white p-2">
             <button
-              varient="ghost"
-              size="icon"
-              className="text-muted-forground hover-foreground"
-              onClick={handleRemoveImage}
+              type="button"
+              className={`${btn.secondary} h-9`}
+              onClick={() => inputRef.current?.click()}
             >
-              <XIcon className="w-4 h-4" />
-              <span className="sr-only">Remove File</span>
+              Replace
             </button>
+            {!isEditMode && (
+              <button
+                type="button"
+                className={`${btn.secondary} h-9`}
+                onClick={handleRemove}
+              >
+                Remove
+              </button>
+            )}
           </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <label
+          htmlFor="admin-image-upload"
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={handleDrop}
+          className={`flex h-44 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 text-center transition focus-within:ring-4 focus-within:ring-yellow-400/30 ${
+            dragging
+              ? "border-yellow-500 bg-yellow-50"
+              : "border-neutral-300 bg-neutral-50 hover:border-neutral-400 hover:bg-neutral-100"
+          }`}
+        >
+          <UploadCloud className="h-8 w-8 text-neutral-400" aria-hidden="true" />
+          <span className="text-sm font-medium text-neutral-800">
+            Drag &amp; drop, or <span className="underline">browse</span>
+          </span>
+          <span className="text-xs text-neutral-500">{hint}</span>
+        </label>
+      )}
+
+      {error && (
+        <p
+          role="alert"
+          className="mt-2 flex items-center gap-1.5 text-xs text-red-600"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {error}
+        </p>
+      )}
     </div>
   );
 };

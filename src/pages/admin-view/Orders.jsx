@@ -1,12 +1,6 @@
-import AdminOrdersView from "@/components/admin-view/AdminOrders";
 import React from "react";
+import AdminOrdersView from "@/components/admin-view/AdminOrders";
 
-const AdminOrders = () => {
-  return (
-    <div>
-      <AdminOrdersView />
-    </div>
-  );
-};
+const AdminOrders = () => <AdminOrdersView />;
 
 export default AdminOrders;

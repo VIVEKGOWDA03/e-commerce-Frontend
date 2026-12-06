@@ -1,210 +1,191 @@
-import React, { useEffect, useState } from "react";
-import { DialogContent } from "../ui/dialog";
-import { Label } from "../ui/label";
-import { Separator } from "../ui/separator";
-import CommonForm from "../common/Form";
-import { Badge } from "../ui/badge";
-import { useDispatch, useSelector } from "react-redux";
+import React, { useState } from "react";
+import { useDispatch } from "react-redux";
+import { Loader2 } from "lucide-react";
 import {
   getAllOrdersForAdmin,
   getOrderDetailsForAdmin,
   updateOrderStatus,
 } from "@/store/admin/order-slice";
-import { data } from "autoprefixer";
-import CustomToast from "../ui/CustomToast";
-const initialFormData = {
-  Status: "",
+import { showToast } from "@/lib/toast";
+import { AdminModal } from "./AdminOverlays";
+import { AdminField, StatusBadge } from "./AdminUI";
+import {
+  ORDER_STATUSES,
+  btn,
+  formatCurrency,
+  formatDate,
+} from "./adminUtils";
+
+const Row = ({ label, children }) => (
+  <div>
+    <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+      {label}
+    </dt>
+    <dd className="mt-1 text-sm text-neutral-900">{children || "—"}</dd>
+  </div>
+);
+
+const PaymentPill = ({ status }) => {
+  const paid = status === "paid";
+  return (
+    <span
+      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ring-1 ring-inset ${
+        paid
+          ? "bg-green-50 text-green-700 ring-green-600/20"
+          : "bg-neutral-100 text-neutral-700 ring-neutral-500/20"
+      }`}
+    >
+      {status || "—"}
+    </span>
+  );
 };
-const AdminOrderDetailsView = ({ orderDetails, isLoading }) => {
-  const [formData, setFormData] = useState(initialFormData);
-  const [toast, setToast] = useState({
-    isVisible: false,
-    message: "",
-    type: "",
-  }); 
-  const { user } = useSelector((state) => state.auth);
+
+const OrderBody = ({ orderDetails }) => {
   const dispatch = useDispatch();
+  const [status, setStatus] = useState(orderDetails.orderStatus || "");
+  const [saving, setSaving] = useState(false);
 
-  function handleUpdateStatus(event) {
+  const address = orderDetails.addressInfo || {};
+  const items = orderDetails.cartItems || [];
+  const unchanged = status === orderDetails.orderStatus;
+
+  async function handleUpdateStatus(event) {
     event.preventDefault();
-    const { Status: status } = formData;
+    if (!status || unchanged) return;
 
-    if (!status) {
-      console.error("Status is required!");
-      return;
+    setSaving(true);
+    try {
+      const data = await dispatch(
+        updateOrderStatus({ id: orderDetails._id, orderStatus: status })
+      ).unwrap();
+
+      if (data?.success) {
+        showToast.success("Order status updated.");
+        await dispatch(getOrderDetailsForAdmin({ id: orderDetails._id }));
+        dispatch(getAllOrdersForAdmin());
+      } else {
+        showToast.error(data?.message || "Could not update the status.");
+      }
+    } catch {
+      showToast.error("Could not update the status.");
+    } finally {
+      setSaving(false);
     }
-
-    dispatch(
-      updateOrderStatus({
-        id: orderDetails?._id,
-        orderStatus: status,
-      })
-    )
-      .unwrap()
-      .then((data) => {
-        if (data?.success) {
-          setToast({
-            isVisible: true,
-            message: "Order Status Updated",
-            type: "success",
-          });
-          // Fetch the updated order details
-          dispatch(getOrderDetailsForAdmin({ id: orderDetails?._id }))
-            .unwrap()
-            .then(() => {
-              dispatch(getAllOrdersForAdmin()); // Optionally update all orders
-              setFormData(initialFormData); // Reset form after success
-            });
-        }
-      })
-      .catch((error) => {
-        console.error("Error updating order status:", error);
-      });
-  }
-  if (isLoading) {
-    return (
-      <div className="flex justify-center items-center h-screen absolute inset-0 bg-white bg-opacity-50">
-        <div className="flex items-center">
-          <Spinner size="large" color="red" />
-          {/* <p className="ml-4 text-lg font-medium">Loading orders, please wait...</p> */}
-        </div>
-      </div>
-    );
   }
 
   return (
-    <div>
-      <DialogContent className="sm:max-w-[600px] bg-yellow-50">
-        <div className="grid gap-6">
-          <div className="grid gap-2">
-            <div className="flex mt-6  items-center justify-between">
-              <p className="font-medium "> Order Id </p>
-              <Label>{orderDetails?._id}</Label>
-            </div>
-            <div className="flex mt-2  items-center justify-between">
-              <p className="font-medium "> Order Date </p>
-              <Label> {orderDetails?.orderDate.split("T")[0]}</Label>
-            </div>
-            <div className="flex mt-2  items-center justify-between">
-              <p className="font-medium "> Order Price </p>
-              <Label>₹ {orderDetails?.totalAmount}</Label>
-            </div>
-            <div className="flex mt-2  items-center justify-between">
-              <p className="font-medium "> Payment Method </p>
-              <Label> {orderDetails?.paymentMethod}</Label>
-            </div>
-            <div className="flex mt-2  items-center justify-between">
-              <p className="font-medium "> Payment Status </p>
-              <Label> {orderDetails?.paymentStatus}</Label>
-            </div>
-            <div className="flex mt-2  items-center justify-between">
-              <p className="font-medium "> Order Status </p>
-              <Label>
-                <Badge
-                  className={`px-3 py-1 hover:bg-orange-600 ${
-                    orderDetails?.orderStatus === "confirmed"
-                      ? "bg-green-500"
-                      : orderDetails?.orderStatus === "rejected"
-                      ? "bg-red-600"
-                      : "bg-orange-400"
-                  }`}
-                >
-                  {orderDetails?.orderStatus
-                    ? orderDetails.orderStatus.charAt(0).toUpperCase() +
-                      orderDetails.orderStatus.slice(1)
-                    : ""}
-                </Badge>
-              </Label>
-            </div>
-          </div>
-          <Separator />
-          <hr></hr>
-          <div className="grid gap-4 ">
-            <div className="grid gap-2">
-              <div className="font-medium">Order Details</div>
-              <ul className="grid gap-3 ">
-                {orderDetails?.cartItems && orderDetails?.cartItems.length > 0
-                  ? orderDetails?.cartItems.map((item) => (
-                      <li className="flex items-center justify-between">
-                        <span>Title: {item?.title}</span>
-                        <span>Quantity: {item?.quantity}</span>
-                        <span> Price: ₹ {item?.price}</span>
-                      </li>
-                    ))
-                  : null}
-              </ul>
-            </div>
-          </div>
-          <div className="grid gap-4 ">
-            <div className="grid gap-2">
-              <div className="font-medium">Shipping info</div>
-              <div className="grid gap-0.5 text-muted">
-                <span className="text-black">{user?.userName}</span>
-                <span className="text-black">
-                  {orderDetails?.addressInfo?.address}
-                </span>
-                <span className="text-black">
-                  {orderDetails?.addressInfo?.city}
-                </span>
-                <span className="text-black">
-                  {orderDetails?.addressInfo?.pincode}
-                </span>
-                <span className="text-black">
-                  {orderDetails?.addressInfo?.phone}
-                </span>
-                <span className="text-black">
-                  {orderDetails?.addressInfo?.notes}
-                </span>
-              </div>
-            </div>
-          </div>
-          <div className="">
-            <CommonForm
-              formData={formData}
-              setFormData={setFormData}
-              buttonText={"Update Order Status"}
-              onSubmit={handleUpdateStatus}
-              formControls={[
-                {
-                  label: "Order Status",
-                  name: "Status",
-                  componenttype: "select",
-                  options: [
-                    {
-                      id: "pending",
-                      label: "Pending",
-                    },
-                    {
-                      id: "inProcess",
-                      label: "In Process",
-                    },
-                    {
-                      id: "inShipping",
-                      label: "In Shipping",
-                    },
-                    {
-                      id: "deliverd",
-                      label: "Deliverd",
-                    },
-                    {
-                      id: "rejected",
-                      label: "Rejected",
-                    },
-                  ],
-                },
-              ]}
-            />
-          </div>
+    <div className="space-y-6">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+        <Row label="Total">
+          <span className="font-semibold">
+            {formatCurrency(orderDetails.totalAmount)}
+          </span>
+        </Row>
+        <Row label="Status">
+          <StatusBadge status={orderDetails.orderStatus} />
+        </Row>
+        <Row label="Payment method">
+          <span className="capitalize">{orderDetails.paymentMethod}</span>
+        </Row>
+        <Row label="Payment status">
+          <PaymentPill status={orderDetails.paymentStatus} />
+        </Row>
+      </dl>
+
+      <section>
+        <h3 className="mb-3 text-sm font-semibold text-neutral-900">
+          Items ({items.length})
+        </h3>
+        {items.length === 0 ? (
+          <p className="text-sm text-neutral-500">No items on this order.</p>
+        ) : (
+          <ul className="divide-y divide-neutral-100 rounded-xl border border-neutral-200">
+            {items.map((item, i) => (
+              <li
+                key={item.productId || i}
+                className="flex items-center gap-3 p-3"
+              >
+                <img
+                  src={item.image}
+                  alt=""
+                  className="h-12 w-12 shrink-0 rounded-lg bg-neutral-100 object-cover"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-neutral-900">
+                    {item.title}
+                  </p>
+                  <p className="text-xs text-neutral-500">
+                    Qty {item.quantity} × {formatCurrency(item.price)}
+                  </p>
+                </div>
+                <p className="text-sm font-medium text-neutral-900">
+                  {formatCurrency(
+                    (Number(item.price) || 0) * (Number(item.quantity) || 0)
+                  )}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section>
+        <h3 className="mb-3 text-sm font-semibold text-neutral-900">
+          Shipping details
+        </h3>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl bg-neutral-50 p-4 sm:grid-cols-3">
+          {address.address && <Row label="Address">{address.address}</Row>}
+          <Row label="City">{address.city}</Row>
+          <Row label="Pincode">{address.pincode}</Row>
+          <Row label="Phone">{address.phone}</Row>
+          {address.notes && <Row label="Notes">{address.notes}</Row>}
+        </dl>
+      </section>
+
+      <form
+        onSubmit={handleUpdateStatus}
+        className="flex flex-col gap-3 border-t border-neutral-200 pt-5 sm:flex-row sm:items-end"
+      >
+        <div className="flex-1">
+          <AdminField
+            id="order-status"
+            label="Update order status"
+            componenttype="select"
+            options={ORDER_STATUSES}
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+          />
         </div>
-      </DialogContent>
-      <CustomToast className="z-100"
-        message={toast.message}
-        type={toast.type}
-        isVisible={toast.isVisible}
-        onClose={() => setToast({ ...toast, isVisible: false })}
-      />
+        <button
+          type="submit"
+          className={btn.primary}
+          disabled={saving || !status || unchanged}
+        >
+          {saving && (
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          )}
+          Save status
+        </button>
+      </form>
+
     </div>
   );
 };
+
+const AdminOrderDetailsView = ({ orderDetails, onClose }) => (
+  <AdminModal
+    open={Boolean(orderDetails)}
+    onOpenChange={(open) => !open && onClose()}
+    title={
+      orderDetails ? `Order #${String(orderDetails._id).slice(-8).toUpperCase()}` : "Order"
+    }
+    description={orderDetails ? `Placed on ${formatDate(orderDetails.orderDate)}` : undefined}
+    maxWidth="max-w-2xl"
+  >
+    {orderDetails && (
+      <OrderBody key={orderDetails._id} orderDetails={orderDetails} />
+    )}
+  </AdminModal>
+);
 
 export default AdminOrderDetailsView;

@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback } from "../ui/avatar";
 import { useDispatch, useSelector } from "react-redux";
 import { addToCart, fetchCartItems } from "@/store/cart-slice";
 import { setProductDetails } from "@/store/shop/products-slice";
-import CustomToast from "../ui/CustomToast";
+import { showToast } from "@/lib/toast";
 import { Label } from "../ui/label";
 import StarRating from "../common/StarRating";
 import { Input } from "../ui/input";
@@ -21,7 +21,6 @@ const ProductDetailsDialog = ({ setOpen, open, productDetails }) => {
   const { user } = useSelector((state) => state.auth);
   const { cartItems } = useSelector((state) => state.shopCart);
 
-  const [toast, setToast] = useState({ isVisible: false, message: "", type: "" });
 
   const handleRatingChange = (getRating) => setRating(getRating);
 
@@ -34,7 +33,7 @@ const ProductDetailsDialog = ({ setOpen, open, productDetails }) => {
     const getCartItems = cartItems.items || [];
     const existingItem = getCartItems.find(item => item.productId === getCurrentProductId);
     if (existingItem && existingItem.quantity + 1 > getTotalStock) {
-      setToast({ isVisible: true, message: `Only ${existingItem.quantity} items can be added.`, type: "info" });
+      showToast(`Only ${existingItem.quantity} items can be added.`, "info");
       return;
     }
 
@@ -42,7 +41,7 @@ const ProductDetailsDialog = ({ setOpen, open, productDetails }) => {
       .then((data) => {
         if (data?.payload?.success) {
           dispatch(fetchCartItems({ userId: user?.id }));
-          setToast({ isVisible: true, message: "Product added to cart", type: "success" });
+          showToast("Product added to cart", "success");
         }
       });
   };
@@ -68,9 +67,9 @@ const ProductDetailsDialog = ({ setOpen, open, productDetails }) => {
         setRating(0);
         setreviewMsg("");
         dispatch(getReview({ id: productDetails?._id }));
-        setToast({ isVisible: true, message: "Review added", type: "success" });
+        showToast("Review added", "success");
       } else {
-        setToast({ isVisible: true, message: data.payload.message || "Failed to add review.", type: "error" });
+        showToast(data.payload.message || "Failed to add review.", "error");
       }
     });
   };
@@ -177,13 +176,6 @@ const ProductDetailsDialog = ({ setOpen, open, productDetails }) => {
               </div>
             </div>
           </div>
-          <CustomToast
-            className="z-50"
-            message={toast.message}
-            type={toast.type}
-            isVisible={toast.isVisible}
-            onClose={() => setToast({ ...toast, isVisible: false })}
-          />
         </DialogContent>
       </Dialog>
     </div>

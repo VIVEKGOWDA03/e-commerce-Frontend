@@ -1,63 +1,80 @@
-import { ChartArea } from "lucide-react";
-import { Fragment } from "react";
-import { useNavigate } from "react-router-dom";
+import React from "react";
+import { NavLink } from "react-router-dom";
 import { AdminSidebarMenuItems } from "@/config";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "../ui/sheet";
+import { AdminDrawer } from "./AdminOverlays";
 
-const AdminSidebar = ({ open, setOpen }) => {
-  const navigate = useNavigate();
+const Brand = () => (
+  <div className="flex items-center gap-2.5 px-6 py-5">
+    <span className="whitespace-nowrap font-rubikVinyl text-xl leading-none text-white">
+      Urban <span className="text-yellow-400">Store</span>
+    </span>
+    <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/70">
+      Admin
+    </span>
+  </div>
+);
 
-  function MenuItems({ setOpen }) {
-    return (
-      <nav className="mt-8 flex-col gap-2">
-        {AdminSidebarMenuItems.map((menuItem) => (
-          <div
-            key={menuItem.path}
-            onClick={() => {
-              navigate(menuItem.path); 
-              if (setOpen) {
-                setOpen(false);
-              }
-            }}
-            className="flex text-xl items-center gap-2 rounded-md px-3 py-2 cursor-pointer text-muted-foreground hover:bg-gray-200 hover:text-foreground"
-          >
-            {menuItem.icon}
-            <span>{menuItem.label}</span>
-          </div>
-        ))}
-      </nav>
-    );
-  }
+const MenuItems = ({ onNavigate }) => (
+  <nav className="flex-1 space-y-1 px-3 py-2" aria-label="Admin">
+    {AdminSidebarMenuItems.map((item) => (
+      <NavLink
+        key={item.path}
+        to={item.path}
+        onClick={onNavigate}
+        className={({ isActive }) =>
+          `group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 ${
+            isActive
+              ? "bg-white/10 text-white"
+              : "text-neutral-400 hover:bg-white/5 hover:text-white"
+          }`
+        }
+      >
+        {({ isActive }) => (
+          <>
+            <span
+              className={`flex h-5 w-5 items-center justify-center [&>svg]:h-5 [&>svg]:w-5 ${
+                isActive ? "text-yellow-400" : ""
+              }`}
+              aria-hidden="true"
+            >
+              {item.icon}
+            </span>
+            {item.label}
+            {isActive && (
+              <span className="ml-auto h-1.5 w-1.5 rounded-full bg-yellow-400" />
+            )}
+          </>
+        )}
+      </NavLink>
+    ))}
+  </nav>
+);
 
-  return (
-    <Fragment>
-      <Sheet className="" open={open} onOpenChange={setOpen}>
-        <SheetContent side="left" className="w-64 bg-white">
-          <div className="flex flex-col h-full">
-            <SheetHeader className="border-b">
-              <SheetTitle className="flex gap-2 mt-5 mb-5">
-                <ChartArea absoluteStrokeWidth size={30} />
-                <h1 className="text-3xl font-extrabold">Admin panel</h1>
-              </SheetTitle>
-            </SheetHeader>
-            <MenuItems setOpen={setOpen} />
-          </div>
-        </SheetContent>
-      </Sheet>
+const AdminSidebar = ({ open, setOpen }) => (
+  <>
+    {/* Mobile / tablet drawer */}
+    <AdminDrawer
+      open={open}
+      onOpenChange={setOpen}
+      side="left"
+      width="max-w-xs"
+      className="bg-neutral-900 lg:hidden"
+      title="Admin navigation"
+      hideHeader
+    >
+      <Brand />
+      <MenuItems onNavigate={() => setOpen(false)} />
+    </AdminDrawer>
 
-      {/* Desktop Sidebar */}
-      <aside className="hidden w-64 flex-col border-r p-6 lg:flex bg-white">
-        <div
-          onClick={() => navigate("admin/dashboard")}
-          className="flex items-center gap-2 cursor-pointer"
-        >
-          <ChartArea absoluteStrokeWidth size={30} />
-          <h1 className="text-3xl font-extrabold">Admin panel</h1>
-        </div>
-        <MenuItems />
-      </aside>
-    </Fragment>
-  );
-};
+    {/* Desktop sidebar */}
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-neutral-900 lg:flex">
+      <Brand />
+      <MenuItems />
+      <p className="px-6 py-4 text-xs text-neutral-500">
+        © {new Date().getFullYear()} Urban Store
+      </p>
+    </aside>
+  </>
+);
 
 export default AdminSidebar;

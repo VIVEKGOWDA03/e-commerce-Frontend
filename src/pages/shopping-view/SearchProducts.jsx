@@ -7,7 +7,7 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import ShoppingProductTitle from "./ProductTitle";
-import CustomToast from "@/components/ui/CustomToast";
+import { showToast } from "@/lib/toast";
 import { addToCart, fetchCartItems } from "@/store/cart-slice";
 import { fetchProductsDetails } from "@/store/shop/products-slice";
 import ProductDetailsDialog from "@/components/shopping-view/productdeatils";
@@ -24,11 +24,6 @@ const SearchProducts = () => {
   );
   const [openDetailsDialog, setOpenDetailsDialog] = useState(false);
 
-  const [toast, setToast] = useState({
-    isVisible: false,
-    message: "",
-    type: "",
-  });
   function handleAddtoCart(getCurrentProductId, getTotalStock) {
     let getCartItems = cartItems.items || [];
     {
@@ -39,11 +34,7 @@ const SearchProducts = () => {
         if (indexOfCurrentItem > -1) {
           const getQuantity = getCartItems[indexOfCurrentItem].quantity;
           if (getQuantity + 1 > getTotalStock) {
-            setToast({
-              isVisible: true,
-              message: `Only ${getQuantity} items can be added.`,
-              type: "info",
-            });
+            showToast(`Only ${getQuantity} items can be added.`, "info");
             return;
           }
         }
@@ -60,11 +51,7 @@ const SearchProducts = () => {
       if (data?.payload?.success) {
         dispatch(fetchCartItems({ userId: user?.id }));
 
-        setToast({
-          isVisible: true,
-          message: "Product added to cart",
-          type: "success",
-        });
+        showToast("Product added to cart", "success");
       }
     });
   }
@@ -116,13 +103,6 @@ const SearchProducts = () => {
         open={openDetailsDialog}
         setOpen={setOpenDetailsDialog}
         productDetails={productDetails}
-      />
-      <CustomToast
-        className="z-100"
-        message={toast.message}
-        type={toast.type}
-        isVisible={toast.isVisible}
-        onClose={() => setToast({ ...toast, isVisible: false })}
       />
     </div>
   );

@@ -74,9 +74,11 @@ const AdminProductSlice = createSlice({
     builder
       .addCase(fetchAllProduct.pending, (state) => {
         state.isLoading = true;
+        state.error = null;
       })
       .addCase(fetchAllProduct.fulfilled, (state, action) => {
         state.isLoading = false;
+        state.error = null;
         state.productList = action.payload.data;
       })
       .addCase(fetchAllProduct.rejected, (state, action) => {

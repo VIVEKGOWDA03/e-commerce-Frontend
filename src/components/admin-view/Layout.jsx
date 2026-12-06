@@ -1,23 +1,21 @@
-
-// AdminLayout.jsx
 import React, { useState } from "react";
-import AdminSidebar from "./Sidebar"; // Assuming this component is functional
-import Adminheader from "./header"; // Assuming this component is functional
-import { Outlet } from "react-router-dom"; // Removed useNavigate as it's not used here
+import { Outlet } from "react-router-dom";
+import AdminSidebar from "./Sidebar";
+import Adminheader from "./header";
 
 const AdminLayout = () => {
-  const [openSidebar, setOpenSideBar] = useState(false);
+  const [openSidebar, setOpenSidebar] = useState(false);
 
   return (
-    <div className="flex min-h-screen w-full bg-gray-100 font-roboto"> {/* Changed background to gray-100 */}
-      {/* Admin Sidebar */}
-      <AdminSidebar open={openSidebar} setOpen={setOpenSideBar} />
-      <div className="flex flex-1 flex-col">
-        {/* Admin Header */}
-        <Adminheader setOpen={setOpenSideBar} />
-        <main className="flex flex-1 flex-col bg-gray-50 p-4 md:p-6 lg:p-8"> {/* Adjusted padding and background */}
-          {/* Main content */}
-          <Outlet />
+    <div className="min-h-screen bg-neutral-50 text-neutral-900">
+      <AdminSidebar open={openSidebar} setOpen={setOpenSidebar} />
+
+      <div className="flex min-h-screen flex-col lg:pl-64">
+        <Adminheader setOpen={setOpenSidebar} />
+        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          <div className="mx-auto w-full max-w-7xl">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

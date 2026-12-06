@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import clsx from "clsx";
 
 import accountImage from "../../assets/banners/account.jpg";
-import CustomToast from "@/components/ui/CustomToast";
+import { showToast } from "@/lib/toast";
 import Address from "@/components/shopping-view/Address";
 import UserCartItemsContent from "@/components/shopping-view/cart-items-content";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button";
 // Icons
 import { FaShoppingCart } from "react-icons/fa";
 import { HiOutlineLocationMarker } from "react-icons/hi";
-import { CheckCircleIcon, XCircleIcon } from "@heroicons/react/24/solid";
 
 const ShoppingCheckoutPage = () => {
   const dispatch = useDispatch();
@@ -23,11 +22,6 @@ const ShoppingCheckoutPage = () => {
 
   const [currentSelectedAddres, setCurrentSelectedAddress] = useState(null);
   const [isPaymentStart, setIsPaymentStart] = useState(false);
-  const [toast, setToast] = useState({
-    isVisible: false,
-    message: "",
-    type: "",
-  });
 
   const totalCartAmount =
     Array.isArray(cartItems?.items) && cartItems.items.length > 0
@@ -42,19 +36,11 @@ const ShoppingCheckoutPage = () => {
 
   const handleInitiatePaypalPayment = () => {
     if (!cartItems.items.length) {
-      return setToast({
-        isVisible: true,
-        message: "Your cart is empty. Please add items to proceed",
-        type: "warning",
-      });
+      return showToast("Your cart is empty. Please add items to proceed", "warning");
     }
 
     if (!currentSelectedAddres) {
-      return setToast({
-        isVisible: true,
-        message: "Please select an address to proceed",
-        type: "info",
-      });
+      return showToast("Please select an address to proceed", "info");
     }
 
     const orderData = {
@@ -181,21 +167,6 @@ const ShoppingCheckoutPage = () => {
         </div>
       </div>
 
-      {/* Toast Notification */}
-      <CustomToast
-        message={toast.message}
-        type={toast.type}
-        isVisible={toast.isVisible}
-        onClose={() => setToast({ ...toast, isVisible: false })}
-        className="fixed bottom-6 right-6 shadow-lg z-50"
-        icon={
-          toast.type === "success" ? (
-            <CheckCircleIcon className="h-6 w-6 text-green-600" />
-          ) : (
-            <XCircleIcon className="h-6 w-6 text-red-600" />
-          )
-        }
-      />
     </motion.div>
   );
 };

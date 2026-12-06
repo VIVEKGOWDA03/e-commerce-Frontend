@@ -2,6 +2,7 @@ import {
   ArrowRight,
   CassetteTapeIcon,
   HomeIcon,
+  Images,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -71,6 +72,12 @@ export const AdminSidebarMenuItems = [
     label: "Orders",
     path: "/admin/orders",
     icon: <PackageSearch absoluteStrokeWidth />,
+  },
+  {
+    id: "features",
+    label: "Home Banners",
+    path: "/admin/features",
+    icon: <Images absoluteStrokeWidth />,
   },
 ];
 

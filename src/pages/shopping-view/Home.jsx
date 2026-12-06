@@ -28,7 +28,7 @@ import ShoppingProductTitle from "./ProductTitle";
 import { useNavigate } from "react-router-dom";
 import { addToCart, fetchCartItems } from "@/store/cart-slice";
 import ProductDetailsDialog from "@/components/shopping-view/productdeatils";
-import CustomToast from "@/components/ui/CustomToast";
+import { showToast } from "@/lib/toast";
 import { getFeatureImages } from "@/store/common-slice";
 import CustomCard from "@/components/common/CustomCard";
 import Footer from "@/components/shopping-view/Footer";
@@ -64,11 +64,6 @@ const ShoppingHome = () => {
   const { featureImageList } = useSelector((state) => state.commonfeature);
   const { isLoading } = useSelector((state) => state.auth);
 
-  const [toast, setToast] = useState({
-    isVisible: false,
-    message: "",
-    type: "",
-  });
   const [openDetailsDialog, setOpenDetailsDialog] = useState(false);
 
   // console.log(productList,"productList");
@@ -160,11 +155,7 @@ const ShoppingHome = () => {
       if (data?.payload?.success) {
         dispatch(fetchCartItems({ userId: user?.id }));
 
-        setToast({
-          isVisible: true,
-          message: "Product added to cart",
-          type: "success",
-        });
+        showToast("Product added to cart", "success");
       }
     });
   }
@@ -347,13 +338,6 @@ const ShoppingHome = () => {
         open={openDetailsDialog}
         setOpen={setOpenDetailsDialog}
         productDetails={productDetails}
-      />
-      <CustomToast
-        className="z-100"
-        message={toast.message}
-        type={toast.type}
-        isVisible={toast.isVisible}
-        onClose={() => setToast({ ...toast, isVisible: false })}
       />
     </div>
   );

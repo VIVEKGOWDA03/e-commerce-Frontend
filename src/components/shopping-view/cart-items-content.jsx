@@ -1,27 +1,22 @@
 // Modernized UserCartItemsContent.js with icons and UX improvements
 import { deleteCartItems, updateCartItems } from "@/store/cart-slice";
 import { Minus, Plus, Trash2 } from "lucide-react";
-import React, { useState } from "react";
+import React from "react";
 import { useDispatch, useSelector } from "react-redux";
-import CustomToast from "../ui/CustomToast";
+import { showToast } from "@/lib/toast";
 
 const UserCartItemsContent = ({ cartItem }) => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
   const { cartItems } = useSelector((state) => state.shopCart);
   const { productList } = useSelector((state) => state.shopProducts);
-  const [toast, setToast] = useState({
-    isVisible: false,
-    message: "",
-    type: "",
-  });
 
   const handleCartItemDelete = (getCartItem) => {
     dispatch(
       deleteCartItems({ userId: user?.id, productId: getCartItem?.productId })
     ).then((data) => {
       if (data?.payload?.success) {
-        setToast({ isVisible: true, message: "Item removed from cart", type: "success" });
+        showToast("Item removed from cart", "success");
       }
     });
   };
@@ -36,11 +31,7 @@ const UserCartItemsContent = ({ cartItem }) => {
       );
       const totalStock = product?.totalStock || 0;
       if (existingItem && existingItem.quantity + 1 > totalStock) {
-        setToast({
-          isVisible: true,
-          message: `Only ${existingItem.quantity} items can be added.`,
-          type: "info",
-        });
+        showToast(`Only ${existingItem.quantity} items can be added.`, "info");
         return;
       }
     }
@@ -56,11 +47,7 @@ const UserCartItemsContent = ({ cartItem }) => {
       })
     ).then((data) => {
       if (data?.payload?.success) {
-        setToast({
-          isVisible: true,
-          message: "Cart updated",
-          type: "success",
-        });
+        showToast("Cart updated", "success");
       }
     });
   };
@@ -117,13 +104,6 @@ const UserCartItemsContent = ({ cartItem }) => {
           <Trash2 className="w-5 h-5" />
         </button>
       </div>
-      <CustomToast
-        className="z-50"
-        message={toast.message}
-        type={toast.type}
-        isVisible={toast.isVisible}
-        onClose={() => setToast({ ...toast, isVisible: false })}
-      />
     </div>
   );
 };

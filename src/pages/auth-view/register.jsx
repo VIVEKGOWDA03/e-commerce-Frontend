@@ -1,11 +1,11 @@
-import React, { useCallback, useState } from "react";
+import React, { useState } from "react";
 import { useDispatch } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { AlertCircle, Loader2, Lock, Mail, User } from "lucide-react";
 
 import AuthField from "@/components/auth/AuthField";
 import SocialButtons from "@/components/auth/SocialButtons";
-import CustomToast from "@/components/ui/CustomToast";
+import { showToast } from "@/lib/toast";
 import { registerUser } from "@/store/auth-slice";
 
 const Register = () => {
@@ -19,14 +19,9 @@ const Register = () => {
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [toast, setToast] = useState({ isVisible: false, message: "" });
 
-  const closeToast = useCallback(
-    () => setToast((t) => ({ ...t, isVisible: false })),
-    []
-  );
   const comingSoon = (what) =>
-    setToast({ isVisible: true, message: `${what} sign up is coming soon.` });
+    showToast.info(`${what} sign up is coming soon.`);
 
   const handleChange = (e) => {
     setError("");
@@ -155,12 +150,6 @@ const Register = () => {
         </Link>
       </p>
 
-      <CustomToast
-        message={toast.message}
-        type="info"
-        isVisible={toast.isVisible}
-        onClose={closeToast}
-      />
     </div>
   );
 };

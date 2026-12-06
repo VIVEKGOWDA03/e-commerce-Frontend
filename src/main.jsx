@@ -20,6 +20,7 @@ import CheckAuth from "./components/common/CheckAuth";
 import UnauthPage from "./pages/unauth-page/UnauthPage";
 import Login from "./pages/auth-view/login";
 import { Toaster } from "./components/ui/toaster";
+import CustomToast from "./components/ui/CustomToast";
 import { useSelector } from "react-redux";
 import { useEffect } from "react";
 import { checkAuth } from "./store/auth-slice";
@@ -163,6 +164,8 @@ createRoot(document.getElementById("root")).render(
   <Provider store={store}>
     <Toaster />
     <RoutesWithAuth />
+    {/* The one app-wide toast popup host. Trigger with showToast (lib/toast). */}
+    <CustomToast />
   </Provider>
 );
 

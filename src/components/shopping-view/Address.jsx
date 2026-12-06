@@ -10,7 +10,7 @@ import {
   fetchAllAddress,
 } from "@/store/shop/address-slice";
 import AddressCard from "./AddressCard";
-import CustomToast from "../ui/CustomToast";
+import { showToast } from "@/lib/toast";
 
 const initialAddressFormData = {
   address: "",
@@ -22,11 +22,6 @@ const initialAddressFormData = {
 
 const Address = ({ setCurrentSelectedAddress, selectedId }) => {
   const [formData, setFormData] = useState(initialAddressFormData);
-  const [toast, setToast] = useState({
-    isVisible: false,
-    message: "",
-    type: "",
-  }); // Toast state
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
   const { addressList } = useSelector((state) => state.shopAddress);
@@ -36,11 +31,7 @@ const Address = ({ setCurrentSelectedAddress, selectedId }) => {
     event.preventDefault();
     if (addressList.length >= 3 && currentEditedId == null) {
       setFormData(initialAddressFormData);
-      setToast({
-        isVisible: true,
-        message: "You Can Add Max 3 Address",
-        type: "error",
-      });
+      showToast("You Can Add Max 3 Address", "error");
       return;
     }
 
@@ -56,11 +47,7 @@ const Address = ({ setCurrentSelectedAddress, selectedId }) => {
             dispatch(fetchAllAddress({ userId: user?.id }));
             setCurrentEditedId(null);
             setFormData(initialAddressFormData);
-            setToast({
-              isVisible: true,
-              message: "Address edited successfully!",
-              type: "success",
-            });
+            showToast("Address edited successfully!", "success");
           }
         })
       : dispatch(
@@ -72,11 +59,7 @@ const Address = ({ setCurrentSelectedAddress, selectedId }) => {
           if (data?.payload?.success) {
             dispatch(fetchAllAddress({ userId: user?.id }));
             setFormData(initialAddressFormData);
-            setToast({
-              isVisible: true,
-              message: "Address added successfully!",
-              type: "success",
-            });
+            showToast("Address added successfully!", "success");
           }
         });
   }
@@ -87,11 +70,7 @@ const Address = ({ setCurrentSelectedAddress, selectedId }) => {
     ).then((data) => {
       if (data?.payload?.success) {
         dispatch(fetchAllAddress({ userId: user?.id }));
-        setToast({
-          isVisible: true,
-          message: "Address deleted successfully!",
-          type: "warning",
-        });
+        showToast("Address deleted successfully!", "warning");
       }
     });
   }
@@ -154,13 +133,6 @@ const Address = ({ setCurrentSelectedAddress, selectedId }) => {
         />
       </CardContent>
 
-      {/* Custom Toast Component */}
-      <CustomToast
-        message={toast.message}
-        type={toast.type}
-        isVisible={toast.isVisible}
-        onClose={() => setToast({ ...toast, isVisible: false })}
-      />
     </Card>
   );
 };
