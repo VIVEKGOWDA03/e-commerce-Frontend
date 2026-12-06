@@ -1,124 +1,122 @@
 import React, { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
-import ShimmerButton from "../ui/shimmer-button";
-import RetroGrid from "../ui/retro-grid";
-import IconCloud from "../ui/icon-cloud";
-import { Spotlight } from "../ui/spotlight";
-import { SpotlightPreview } from "../common/Spotlights";
-import WorldMap from "../ui/world-map";
+import { RotateCcw, ShieldCheck, Truck } from "lucide-react";
+
+// Product shots from /public/assets/imp, shown as a slow crossfade.
+const SLIDES = [
+  { src: "/assets/imp/s5.webp", alt: "Wanderlust varsity jacket" },
+  { src: "/assets/imp/s4.webp", alt: "Oversized graphic sweatshirt" },
+  { src: "/assets/imp/s6.webp", alt: "Reversible printed bomber jacket" },
+  { src: "/assets/imp/s2.webp", alt: "Women's sneakers" },
+];
+
+const PERKS = [
+  { icon: ShieldCheck, label: "Secure payments" },
+  { icon: Truck, label: "Fast, tracked delivery" },
+  { icon: RotateCcw, label: "Easy returns" },
+];
+
+export const BrandMark = ({ className = "" }) => (
+  <span
+    className={`font-rubikVinyl text-2xl leading-none tracking-wide ${className}`}
+  >
+    Urban <span className="text-yellow-400">Store</span>
+  </span>
+);
 
 const Authlayout = () => {
-  const iconSlugs = [
-    "shopify",
-    "woocommerce",
-    "magento",
-    "bigcommerce",
-    "paypal",
-    "stripe",
-    "klarna",
-    "afterpay",
-    "fedex",
-    "ups",
-    "dhl",
-    "facebook",
-    "instagram",
-    "pinterest",
-    "tiktok",
-    "gucci",
-    "prada",
-    "zara",
-    "hm",
-    "shoes",
-    "bags",
-    "jewelry",
-    "clothing",
-    "sustainable",
-    "luxury",
-    "fastfashion",
-    "handmade",
-  ];
-  const dots = [
-    {
-      start: { lat: 28.7041, lng: 77.1025 },
-      end: { lat: 19.076, lng: 72.8777 },
-    },
-    {
-      start: { lat: 12.9716, lng: 77.5946 },
-      end: { lat: 22.5726, lng: 88.3639 },
-    },
-  ];
-
-  const [showSplash, setShowSplash] = useState(false);
-  const [isSmallScreen, setIsSmallScreen] = useState(false);
-  const images = ["/assets/logos/trolley.png", "/assets/logos/bucket.png"];
-  const [currentImage, setCurrentImage] = useState(0);
+  const [active, setActive] = useState(0);
 
   useEffect(() => {
-    // Show splash only if it's the user's first visit
-    const hasVisited = localStorage.getItem("hasVisited");
-    if (!hasVisited) {
-      setShowSplash(true);
-      localStorage.setItem("hasVisited", "true");
-    }
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (reduceMotion) return undefined;
+
+    const id = setInterval(
+      () => setActive((i) => (i + 1) % SLIDES.length),
+      4500
+    );
+    return () => clearInterval(id);
   }, []);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentImage((prevImage) => (prevImage + 1) % images.length); // Cycle through images
-    }, 2000); // Change image every 2 seconds
-
-    return () => clearInterval(interval); // Cleanup the interval on component unmount
-  }, [images.length]);
-
-  useEffect(() => {
-    if (window.innerWidth < 1024) {
-      setIsSmallScreen(true); // Set to true for small screens
-    }
-  }, []);
-
-  useEffect(() => {
-    if (showSplash && isSmallScreen) {
-      const timer = setTimeout(() => {
-        setShowSplash(false); // Hide splash after 5 seconds
-      }, 5000);
-      return () => clearTimeout(timer); // Clean up the timer
-    }
-  }, [showSplash, isSmallScreen]);
 
   return (
-    <div className="w-full min-h-screen flex bg-black">
-      {/* Splash Screen Section */}
-      <div
-        className={`${
-          showSplash && isSmallScreen ? "flex w-full px-0" : "hidden"
-        } bg-blak lg:flex items-center justify-center w-1/2 px-12 box-border`}
-      >
-        <div className="w-full flex flex-col items-center justify-center text-center h-[100vh]">
-          <Spotlight
-            className="-top-40 left-0 md:left-50 md:-top-20"
-            fill="white"
+    <div className="flex min-h-screen w-full bg-neutral-50">
+      {/* Promo panel (desktop only) */}
+      <aside className="relative hidden w-[55%] overflow-hidden bg-neutral-900 lg:block">
+        {SLIDES.map((slide, i) => (
+          <img
+            key={slide.src}
+            src={slide.src}
+            alt={slide.alt}
+            loading={i === 0 ? "eager" : "lazy"}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
+              active === i ? "opacity-100" : "opacity-0"
+            }`}
           />
-          <SpotlightPreview
-            images={images}
-            isSmallScreen={isSmallScreen}
-            showSplash={showSplash}
-            currentImage={currentImage}
-            className=""
-          />
-        </div>
-      </div>
+        ))}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 via-45% to-black/30" />
 
-      {/* Main Content Section */}
-      <div
-        className={`${
-          !showSplash || !isSmallScreen ? "flex" : "hidden"
-        } flex bg-red-20 bg-black relative flex-1 items-center justify-center bg-background px-4 py-12 sm:px-6 lg:px-8`}
-      >
-        <div className="absolute bg-purple-300 inset-0 z-1">
-          <RetroGrid />
+        <div className="relative z-10 flex h-full flex-col justify-between p-10 xl:p-14">
+          <div className="inline-flex w-fit items-center rounded-full bg-neutral-900/80 px-5 py-2.5 backdrop-blur">
+            <BrandMark className="text-white" />
+          </div>
+
+          <div className="max-w-lg text-white">
+            <h2 className="text-4xl font-bold leading-tight xl:text-5xl">
+              New season.
+              <br />
+              New styles.
+            </h2>
+            <p className="mt-4 text-lg text-white/80">
+              Sign in to track orders, save your wishlist and check out faster.
+            </p>
+
+            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
+              {PERKS.map(({ icon: Icon, label }) => (
+                <li
+                  key={label}
+                  className="flex items-center gap-2 text-sm font-medium text-white/90"
+                >
+                  <Icon className="h-5 w-5 text-yellow-400" aria-hidden="true" />
+                  {label}
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-8 flex gap-2" aria-hidden="true">
+              {SLIDES.map((slide, i) => (
+                <span
+                  key={slide.src}
+                  className={`h-1.5 rounded-full transition-all duration-500 ${
+                    active === i ? "w-8 bg-yellow-400" : "w-2 bg-white/40"
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
         </div>
-        <Outlet className="z-20" />
-      </div>
+      </aside>
+
+      {/* Form column */}
+      <main className="flex min-h-screen flex-1 flex-col">
+        {/* Slim brand strip on mobile / tablet */}
+        <header className="flex items-center justify-between bg-neutral-900 px-6 py-4 lg:hidden">
+          <BrandMark className="text-white" />
+          <span className="text-xs font-medium text-white/70">
+            Fashion for everyone
+          </span>
+        </header>
+
+        <div className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6 lg:px-10">
+          <Outlet />
+        </div>
+
+        <footer className="flex items-center justify-center gap-2 px-4 pb-6 text-xs text-neutral-500">
+          <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+          <span>Secure sign in · © {new Date().getFullYear()} Urban Store</span>
+        </footer>
+      </main>
     </div>
   );
 };

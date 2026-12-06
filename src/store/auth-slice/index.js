@@ -21,18 +21,35 @@ export const registerUser = createAsyncThunk(
       });
       return response.data; // Return the response data (e.g., success message)
     } catch (error) {
-      return rejectWithValue(error.response.data); // Capture and return the error response
+      return rejectWithValue(
+        error.response?.data || {
+          success: false,
+          message: "Unable to reach the server. Please try again.",
+        }
+      );
     }
   }
 );
 
 // Async thunk for login
-export const loginUser = createAsyncThunk("/auth/login", async (formData) => {
-  const response = await axios.post(`${baseUrl}/api/auth/login`, formData, {
-    withCredentials: true,
-  });
-  return response.data;
-});
+export const loginUser = createAsyncThunk(
+  "/auth/login",
+  async (formData, { rejectWithValue }) => {
+    try {
+      const response = await axios.post(`${baseUrl}/api/auth/login`, formData, {
+        withCredentials: true,
+      });
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data || {
+          success: false,
+          message: "Unable to reach the server. Please try again.",
+        }
+      );
+    }
+  }
+);
 
 // Async thunk for logout
 export const logoutUser = createAsyncThunk("/auth/logout", async () => {
@@ -95,11 +112,12 @@ const authSlice = createSlice({
         state.isLoading = true;
         state.error = null;
       })
-      .addCase(registerUser.fulfilled, (state, action) => {
-        console.log(action);
+      .addCase(registerUser.fulfilled, (state) => {
+        // Registering does not log the user in (no token is issued);
+        // they sign in on the login page afterwards.
         state.isLoading = false;
-        state.user = action.payload.success ? action.payload.user : null;
-        state.isAuthenticated = action.payload.success ? true : false;
+        state.user = null;
+        state.isAuthenticated = false;
       })
       .addCase(registerUser.rejected, (state, action) => {
         state.isLoading = false;
@@ -119,8 +137,10 @@ const authSlice = createSlice({
       // })
       .addCase(loginUser.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.token = action.payload.token; // Store the token in Redux state
-        sessionStorage.setItem("token", action.payload.token); // Store the token in sessionStorage
+        state.token = action.payload.token || null; // Store the token in Redux state
+        if (action.payload.token) {
+          sessionStorage.setItem("token", action.payload.token); // Store the token in sessionStorage
+        }
         state.user = action.payload.success ? action.payload.user : null;
         state.isAuthenticated = action.payload.success;
       })
