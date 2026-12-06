@@ -1,23 +1,15 @@
 import { defineConfig } from "vite";
-import path from "path";
+import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
-import polyfillNode from "rollup-plugin-polyfill-node";
 
 export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
   },
   define: {
     "process.env": {}, // Defines `process.env` to prevent errors
-  },
-  build: {
-    rollupOptions: {
-      plugins: [
-        polyfillNode(), // Add Node.js polyfills for the browser
-      ],
-    },
   },
 });
