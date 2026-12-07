@@ -155,7 +155,44 @@ const AdminOrdersView = () => {
             }
           />
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <ul className="divide-y divide-neutral-100 sm:hidden">
+            {visible.map((order) => (
+              <li key={order._id} className="flex items-center gap-3 px-4 py-3.5">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-medium text-neutral-800">
+                      {shortOrderId(order._id)}
+                    </span>
+                    <span className="text-sm font-semibold text-neutral-900">
+                      {formatCurrency(order.totalAmount)}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+                    <StatusBadge status={order.orderStatus} />
+                    <span className="text-xs text-neutral-500">
+                      {formatDate(order.orderDate)} · {order.cartItems?.length ?? 0} item
+                      {(order.cartItems?.length ?? 0) === 1 ? "" : "s"}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleView(order._id)}
+                  disabled={openingId === order._id}
+                  aria-label={`View order ${shortOrderId(order._id)}`}
+                  className={`${btn.secondary} h-10 w-10 shrink-0 !px-0`}
+                >
+                  {openingId === order._id ? (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto sm:block">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
                 <tr>
@@ -218,6 +255,7 @@ const AdminOrdersView = () => {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Panel>
 

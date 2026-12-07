@@ -1,17 +1,16 @@
 import React from "react";
 import { Outlet } from "react-router-dom";
 import ShoppingHeader from "./header";
+import Footer from "./Footer";
 
 const Shoppinglayout = () => {
   return (
-    <div className="flex flex-col bg-red relative overflow-hidden">
-      {/* common header */}
-      <div className="fixed z-40 flex justify-center w-full items-center top-6 ">
-        <ShoppingHeader />
-      </div>
-      <main className="flex flex-col w-full">
+    <div className="flex min-h-dvh flex-col bg-neutral-50 text-neutral-900">
+      <ShoppingHeader />
+      <main className="flex w-full flex-1 flex-col">
         <Outlet />
       </main>
+      <Footer />
     </div>
   );
 };

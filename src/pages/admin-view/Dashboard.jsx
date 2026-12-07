@@ -150,7 +150,28 @@ const AdminDashboard = () => {
               message="New orders will show up here as customers check out."
             />
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            <ul className="divide-y divide-neutral-100 sm:hidden">
+              {recentOrders.map((order) => (
+                <li key={order._id} className="px-4 py-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-medium text-neutral-800">
+                      {shortOrderId(order._id)}
+                    </span>
+                    <span className="text-sm font-semibold text-neutral-900">
+                      {formatCurrency(order.totalAmount)}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between gap-2">
+                    <StatusBadge status={order.orderStatus} />
+                    <span className="text-xs text-neutral-500">
+                      {formatDate(order.orderDate)}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto sm:block">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
                   <tr>
@@ -183,6 +204,7 @@ const AdminDashboard = () => {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </Panel>
 

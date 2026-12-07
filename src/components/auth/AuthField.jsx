@@ -36,7 +36,7 @@ const AuthField = ({
         <input
           id={id}
           type={isPassword && visible ? "text" : type}
-          className={`h-12 w-full rounded-lg border border-neutral-300 bg-white text-[15px] text-neutral-900 placeholder:text-neutral-400 transition focus:border-neutral-900 focus:outline-none focus:ring-4 focus:ring-yellow-400/30 disabled:cursor-not-allowed disabled:bg-neutral-100 ${
+          className={`h-12 w-full rounded-lg border border-neutral-300 bg-white text-base text-neutral-900 placeholder:text-neutral-400 transition focus:border-neutral-900 focus:outline-none focus:ring-4 focus:ring-yellow-400/30 disabled:cursor-not-allowed disabled:bg-neutral-100 ${
             Icon ? "pl-11" : "pl-3.5"
           } ${isPassword ? "pr-12" : "pr-3.5"}`}
           {...inputProps}

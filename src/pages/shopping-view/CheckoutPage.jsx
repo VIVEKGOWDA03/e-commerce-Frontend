@@ -1,21 +1,17 @@
 import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { Loader2, ShoppingBag, ShieldCheck } from "lucide-react";
 import { createNewOrder } from "@/store/shop/order-slice";
-import { motion } from "framer-motion";
-import clsx from "clsx";
-
-import accountImage from "../../assets/banners/account.jpg";
 import { showToast } from "@/lib/toast";
 import Address from "@/components/shopping-view/Address";
 import UserCartItemsContent from "@/components/shopping-view/cart-items-content";
-import { Button } from "@/components/ui/button";
-
-// Icons
-import { FaShoppingCart } from "react-icons/fa";
-import { HiOutlineLocationMarker } from "react-icons/hi";
+import { EmptyState } from "@/components/admin-view/AdminUI";
+import { btn, formatCurrency } from "@/components/admin-view/adminUtils";
 
 const ShoppingCheckoutPage = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { cartItems } = useSelector((state) => state.shopCart);
   const { user } = useSelector((state) => state.auth);
   const { approvalUrl, isLoading } = useSelector((state) => state.shopOrder);
@@ -23,9 +19,12 @@ const ShoppingCheckoutPage = () => {
   const [currentSelectedAddres, setCurrentSelectedAddress] = useState(null);
   const [isPaymentStart, setIsPaymentStart] = useState(false);
 
+  const items = Array.isArray(cartItems?.items) ? cartItems.items : [];
+  const itemCount = items.reduce((n, item) => n + (item?.quantity || 0), 0);
+
   const totalCartAmount =
-    Array.isArray(cartItems?.items) && cartItems.items.length > 0
-      ? cartItems.items.reduce(
+    items.length > 0
+      ? items.reduce(
           (sum, item) =>
             sum +
             (item?.salePrice > 0 ? item.salePrice : item?.price) *
@@ -35,8 +34,11 @@ const ShoppingCheckoutPage = () => {
       : 0;
 
   const handleInitiatePaypalPayment = () => {
-    if (!cartItems.items.length) {
-      return showToast("Your cart is empty. Please add items to proceed", "warning");
+    if (!items.length) {
+      return showToast(
+        "Your cart is empty. Please add items to proceed",
+        "warning"
+      );
     }
 
     if (!currentSelectedAddres) {
@@ -46,7 +48,7 @@ const ShoppingCheckoutPage = () => {
     const orderData = {
       userId: user?.id,
       cartId: cartItems?._id,
-      cartItems: cartItems.items.map((item) => ({
+      cartItems: items.map((item) => ({
         productId: item?.productId,
         title: item?.title,
         image: item?.image,
@@ -85,89 +87,122 @@ const ShoppingCheckoutPage = () => {
     }
   }, [approvalUrl]);
 
-  return (
-    <motion.div
-      className="max-w-7xl mx-auto mt-14 px-4 sm:px-6 lg:px-8"
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-    >
-      {/* Banner */}
-      <div className="relative h-64 w-full overflow-hidden rounded-md shadow-md">
-        <img
-          className="h-full w-full object-cover object-center"
-          src={accountImage}
-          alt="account"
-          loading="lazy"
-        />
-      </div>
+  const busy = isPaymentStart || isLoading;
 
-      {/* Main Checkout Content */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 mt-10 bg-white p-6 rounded-lg shadow-lg">
-        {/* Address Section */}
-        <div>
-          <h2 className="text-xl font-semibold flex items-center gap-2 mb-4">
-            <HiOutlineLocationMarker className="text-blue-600 text-2xl" />
-            Delivery Address
+  return (
+    <div className="mx-auto w-full max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
+      <h1 className="text-xl font-bold tracking-tight text-neutral-900 sm:text-3xl">
+        Checkout
+      </h1>
+      <p className="mt-0.5 text-xs text-neutral-500 sm:mt-1 sm:text-sm">
+        Choose where to deliver your order and review your items.
+      </p>
+
+      <div className="mt-4 grid gap-6 sm:mt-6 sm:gap-8 lg:grid-cols-[1fr_380px]">
+        <section aria-labelledby="delivery-heading">
+          <h2
+            id="delivery-heading"
+            className="mb-3 flex items-center gap-2 text-base font-semibold sm:mb-4 sm:gap-3 sm:text-lg text-neutral-900"
+          >
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-neutral-900 text-xs text-white sm:h-7 sm:w-7 sm:text-sm">
+              1
+            </span>
+            Delivery address
           </h2>
           <Address
             selectedId={currentSelectedAddres?._id}
             setCurrentSelectedAddress={setCurrentSelectedAddress}
           />
-        </div>
+        </section>
 
-        {/* Cart + Summary */}
-        <div className="flex flex-col gap-4">
-          <h2 className="text-xl font-semibold flex items-center gap-2 mb-4">
-            <FaShoppingCart className="text-green-600 text-lg" />
-            Your Items
-          </h2>
+        <aside aria-labelledby="summary-heading">
+          <div className="rounded-xl border border-neutral-200 bg-white lg:sticky lg:top-24">
+            <h2
+              id="summary-heading"
+              className="flex items-center gap-2 border-b border-neutral-200 px-4 py-3 text-base font-semibold sm:gap-3 sm:px-5 sm:py-4 sm:text-lg text-neutral-900"
+            >
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-neutral-900 text-xs text-white sm:h-7 sm:w-7 sm:text-sm">
+                2
+              </span>
+              Order summary
+            </h2>
 
-          <div className="space-y-4 max-h-[400px] overflow-auto pr-2">
-            {Array.isArray(cartItems?.items) && cartItems.items.length > 0 ? (
-              cartItems.items.map((item) => (
-                <motion.div
-                  key={item._id}
-                  className="border p-4 rounded-md shadow-sm bg-gray-50"
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                >
-                  <UserCartItemsContent cartItem={item} />
-                </motion.div>
-              ))
+            {items.length > 0 ? (
+              <>
+                <div className="max-h-[360px] divide-y divide-neutral-100 overflow-y-auto px-4 sm:px-5">
+                  {items.map((item) => (
+                    <UserCartItemsContent
+                      key={item._id || item.productId}
+                      cartItem={item}
+                    />
+                  ))}
+                </div>
+
+                <div className="space-y-2 border-t border-neutral-200 px-4 py-3 text-xs sm:px-5 sm:py-4 sm:text-sm">
+                  <div className="flex justify-between text-neutral-600">
+                    <span>
+                      Items ({itemCount})
+                    </span>
+                    <span>{formatCurrency(totalCartAmount)}</span>
+                  </div>
+                  <div className="flex items-baseline justify-between border-t border-neutral-100 pt-3">
+                    <span className="text-sm font-medium text-neutral-900">Total</span>
+                    <span className="text-lg font-bold text-neutral-900 sm:text-xl">
+                      {formatCurrency(totalCartAmount)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="px-4 pb-4 sm:px-5 sm:pb-5">
+                  {!currentSelectedAddres && (
+                    <p className="mb-2 text-xs text-neutral-500">
+                      Select a delivery address to continue.
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleInitiatePaypalPayment}
+                    disabled={busy}
+                    className={`${btn.primary} h-10 w-full sm:h-12 sm:text-base`}
+                  >
+                    {busy ? (
+                      <>
+                        <Loader2
+                          className="h-4 w-4 animate-spin sm:h-5 sm:w-5"
+                          aria-hidden="true"
+                        />
+                        Redirecting to PayPal…
+                      </>
+                    ) : (
+                      "Pay with PayPal"
+                    )}
+                  </button>
+                  <p className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-neutral-500 sm:mt-3 sm:text-xs">
+                    <ShieldCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+                    You&apos;ll complete payment securely on PayPal.
+                  </p>
+                </div>
+              </>
             ) : (
-              <p className="text-gray-500">No items in cart.</p>
+              <EmptyState
+                icon={ShoppingBag}
+                title="Your cart is empty"
+                message="Add something to your cart to check out."
+                action={
+                  <button
+                    type="button"
+                    className={btn.primary}
+                    onClick={() => navigate("/shop/listing")}
+                  >
+                    Start shopping
+                  </button>
+                }
+              />
             )}
           </div>
-
-          {/* Total */}
-          <div className="mt-6 border-t pt-4">
-            <div className="flex justify-between text-lg font-medium text-gray-800">
-              <span>Total</span>
-              <span>₹{totalCartAmount.toFixed(2)}</span>
-            </div>
-          </div>
-
-          {/* Button */}
-          <div className="mt-4 w-full">
-            <Button
-              onClick={handleInitiatePaypalPayment}
-              disabled={isPaymentStart || isLoading}
-              className={clsx(
-                "w-full py-2 px-4 rounded transition duration-200 text-white font-semibold",
-                {
-                  "bg-blue-600 hover:bg-blue-700": !isPaymentStart,
-                  "bg-gray-400 cursor-not-allowed": isPaymentStart || isLoading,
-                }
-              )}
-            >
-              {isPaymentStart ? "Processing PayPal Payment..." : "Checkout with PayPal"}
-            </Button>
-          </div>
-        </div>
+        </aside>
       </div>
-
-    </motion.div>
+    </div>
   );
 };
 

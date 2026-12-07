@@ -55,15 +55,15 @@ export const StatCard = ({ label, value, hint, icon: Icon, loading }) => (
 );
 
 export const EmptyState = ({ icon: Icon = Inbox, title, message, action }) => (
-  <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-neutral-100 text-neutral-500">
-      <Icon className="h-6 w-6" aria-hidden="true" />
+  <div className="flex flex-col items-center justify-center px-4 py-10 text-center sm:px-6 sm:py-14">
+    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-100 text-neutral-500 sm:h-12 sm:w-12">
+      <Icon className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
     </span>
-    <h3 className="mt-4 text-base font-semibold text-neutral-900">{title}</h3>
+    <h3 className="mt-3 text-sm font-semibold text-neutral-900 sm:mt-4 sm:text-base">{title}</h3>
     {message && (
-      <p className="mt-1 max-w-sm text-sm text-neutral-500">{message}</p>
+      <p className="mt-1 max-w-sm text-xs text-neutral-500 sm:text-sm">{message}</p>
     )}
-    {action && <div className="mt-5">{action}</div>}
+    {action && <div className="mt-4 sm:mt-5">{action}</div>}
   </div>
 );
 
@@ -90,7 +90,7 @@ export const AdminField = ({
   ...props
 }) => (
   <div>
-    <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-neutral-800">
+    <label htmlFor={id} className="mb-1 block text-xs font-medium text-neutral-800 sm:mb-1.5 sm:text-sm">
       {label}
     </label>
     {componenttype === "select" ? (

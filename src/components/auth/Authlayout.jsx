@@ -41,7 +41,7 @@ const Authlayout = () => {
   }, []);
 
   return (
-    <div className="flex min-h-screen w-full bg-neutral-50">
+    <div className="flex min-h-dvh w-full bg-neutral-50">
       {/* Promo panel (desktop only) */}
       <aside className="relative hidden w-[55%] overflow-hidden bg-neutral-900 lg:block">
         {SLIDES.map((slide, i) => (
@@ -99,7 +99,7 @@ const Authlayout = () => {
       </aside>
 
       {/* Form column */}
-      <main className="flex min-h-screen flex-1 flex-col">
+      <main className="flex min-h-dvh flex-1 flex-col">
         {/* Slim brand strip on mobile / tablet */}
         <header className="flex items-center justify-between bg-neutral-900 px-6 py-4 lg:hidden">
           <BrandMark className="text-white" />

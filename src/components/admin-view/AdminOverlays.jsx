@@ -28,15 +28,15 @@ export const AdminModal = ({
     <Dialog.Portal>
       <Dialog.Overlay className={overlayClass} />
       <Dialog.Content
-        className={`fixed left-1/2 top-1/2 z-50 flex max-h-[90vh] w-[calc(100%-2rem)] ${maxWidth} -translate-x-1/2 -translate-y-1/2 flex-col rounded-2xl bg-white shadow-2xl focus:outline-none`}
+        className={`fixed left-1/2 top-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-2rem)] ${maxWidth} -translate-x-1/2 -translate-y-1/2 flex-col rounded-2xl bg-white shadow-2xl focus:outline-none`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-neutral-200 px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-neutral-200 px-4 py-4 sm:px-6">
           <div className="min-w-0">
-            <Dialog.Title className="truncate text-lg font-semibold text-neutral-900">
+            <Dialog.Title className="truncate text-base font-semibold text-neutral-900 sm:text-lg">
               {title}
             </Dialog.Title>
             {description ? (
-              <Dialog.Description className="mt-0.5 text-sm text-neutral-500">
+              <Dialog.Description className="mt-0.5 text-xs text-neutral-500 sm:text-sm">
                 {description}
               </Dialog.Description>
             ) : (
@@ -45,9 +45,9 @@ export const AdminModal = ({
           </div>
           <CloseButton />
         </div>
-        <div className="overflow-y-auto px-6 py-5">{children}</div>
+        <div className="overflow-y-auto px-4 py-5 sm:px-6">{children}</div>
         {footer && (
-          <div className="flex justify-end gap-3 border-t border-neutral-200 px-6 py-4">
+          <div className="flex flex-col-reverse gap-2 border-t border-neutral-200 px-4 py-4 sm:flex-row sm:justify-end sm:gap-3 sm:px-6">
             {footer}
           </div>
         )}
@@ -84,9 +84,9 @@ export const AdminDrawer = ({
             </Dialog.Description>
           </>
         ) : (
-          <div className="flex items-start justify-between gap-4 border-b border-neutral-200 px-6 py-4">
+          <div className="flex items-start justify-between gap-4 border-b border-neutral-200 px-4 py-4 sm:px-6">
             <div>
-              <Dialog.Title className="text-lg font-semibold text-neutral-900">
+              <Dialog.Title className="text-base font-semibold text-neutral-900 sm:text-lg">
                 {title}
               </Dialog.Title>
               <Dialog.Description className="mt-0.5 text-sm text-neutral-500">

@@ -274,7 +274,7 @@ const AdminProducts = () => {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by name, brand or category"
+              placeholder="Search products"
               aria-label="Search products"
               className={`${inputClass} pl-9`}
             />
@@ -342,7 +342,53 @@ const AdminProducts = () => {
           />
         ) : (
           <>
-            <div className="overflow-x-auto">
+            <ul className="divide-y divide-neutral-100 sm:hidden">
+              {visible.map((product) => (
+                <li key={product._id} className="flex items-center gap-3 px-4 py-3">
+                  <img
+                    src={product.image}
+                    alt=""
+                    loading="lazy"
+                    className="h-14 w-14 shrink-0 rounded-lg bg-neutral-100 object-cover"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-neutral-900">
+                      {product.title}
+                    </p>
+                    <p className="truncate text-xs text-neutral-500">
+                      {labelFor("brand", product.brand)} · {labelFor("category", product.category)}
+                    </p>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <span className="text-sm font-semibold text-neutral-900">
+                        {formatCurrency(product.salePrice > 0 ? product.salePrice : product.price)}
+                      </span>
+                      <span className="flex items-center gap-1 text-xs text-neutral-500">
+                        Stock: <StockCell stock={product.totalStock} />
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 flex-col gap-1">
+                    <button
+                      type="button"
+                      className={`${btn.icon} border border-neutral-200`}
+                      onClick={() => openEdit(product)}
+                      aria-label={`Edit ${product.title}`}
+                    >
+                      <Pencil className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      className={`${btn.icon} border border-neutral-200 hover:bg-red-50 hover:text-red-600`}
+                      onClick={() => setToDelete(product)}
+                      aria-label={`Delete ${product.title}`}
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto sm:block">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
                   <tr>

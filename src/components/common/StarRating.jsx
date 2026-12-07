@@ -1,26 +1,48 @@
-import { StarIcon } from "lucide-react";
-import { Button } from "../ui/button";
+import { Star } from "lucide-react";
 
-const StarRating = ({ rating, handleRatingChange }) => {
+/**
+ * Read-only when `handleRatingChange` is not given, otherwise an input where
+ * the user can click a star (1-5).
+ */
+const StarRating = ({ rating = 0, handleRatingChange, size = "md" }) => {
+  const dimension = size === "sm" ? "h-4 w-4" : "h-5 w-5";
+  const editable = Boolean(handleRatingChange);
+
   return (
-    <div className="flex items-center space-x-1">
-      {[1, 2, 3, 4, 5].map((star) => (
-        <button
-          onClick={handleRatingChange ? () => handleRatingChange(star) : null}
-          className={`p-2 rounded-full   border-[1px] transition duration-200 ease-in-out transform ${
-            star <= rating
-              ? "text-yellow-400  bg-black hover:bg-yellow-500 hover:text-black"
-              : "text-gray-400 hover:text-yellow-400 hover:scale-110"
-          }`}
-          key={star}
-        >
-          <StarIcon
-            className={`w-3 h-3  ${
-              star <= rating ? "fill-yellow-500" : "fill-black border-black"
+    <div
+      className="flex items-center gap-0.5"
+      role={editable ? "radiogroup" : "img"}
+      aria-label={editable ? "Your rating" : `Rated ${rating} out of 5`}
+    >
+      {[1, 2, 3, 4, 5].map((star) => {
+        const filled = star <= Math.round(rating);
+        const icon = (
+          <Star
+            className={`${dimension} ${
+              filled
+                ? "fill-yellow-400 text-yellow-400"
+                : "fill-transparent text-neutral-300"
             }`}
+            aria-hidden="true"
           />
-        </button>
-      ))}
+        );
+
+        return editable ? (
+          <button
+            key={star}
+            type="button"
+            role="radio"
+            aria-checked={star === rating}
+            aria-label={`${star} star${star > 1 ? "s" : ""}`}
+            onClick={() => handleRatingChange(star)}
+            className="rounded p-0.5 transition hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
+          >
+            {icon}
+          </button>
+        ) : (
+          <span key={star}>{icon}</span>
+        );
+      })}
     </div>
   );
 };

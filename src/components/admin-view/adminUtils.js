@@ -51,11 +51,11 @@ const focusRing =
   "focus:outline-none focus-visible:ring-4 focus-visible:ring-yellow-400/40";
 
 export const btn = {
-  primary: `inline-flex items-center justify-center gap-2 rounded-lg bg-yellow-400 px-4 h-10 text-sm font-semibold text-neutral-900 shadow-sm transition hover:bg-yellow-300 disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`,
-  secondary: `inline-flex items-center justify-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 h-10 text-sm font-medium text-neutral-800 transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`,
-  danger: `inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 h-10 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`,
+  primary: `inline-flex items-center justify-center gap-2 rounded-lg bg-yellow-400 px-4 h-9 text-sm sm:h-10 font-semibold text-neutral-900 shadow-sm transition hover:bg-yellow-300 disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`,
+  secondary: `inline-flex items-center justify-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 h-9 text-sm sm:h-10 font-medium text-neutral-800 transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`,
+  danger: `inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 h-9 text-sm sm:h-10 font-semibold text-white shadow-sm transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`,
   icon: `inline-flex h-9 w-9 items-center justify-center rounded-lg text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 ${focusRing}`,
 };
 
 export const inputClass =
-  "h-10 w-full rounded-lg border border-neutral-300 bg-white px-3 text-sm text-neutral-900 placeholder:text-neutral-400 transition focus:border-neutral-900 focus:outline-none focus:ring-4 focus:ring-yellow-400/30 disabled:cursor-not-allowed disabled:bg-neutral-100";
+  "h-9 w-full rounded-lg border border-neutral-300 bg-white px-3 text-base text-neutral-900 sm:h-10 sm:text-sm placeholder:text-neutral-400 transition focus:border-neutral-900 focus:outline-none focus:ring-4 focus:ring-yellow-400/30 disabled:cursor-not-allowed disabled:bg-neutral-100";

@@ -1,9 +1,12 @@
-// Modernized UserCartItemsContent.js with icons and UX improvements
 import { deleteCartItems, updateCartItems } from "@/store/cart-slice";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { showToast } from "@/lib/toast";
+import { formatCurrency } from "@/components/admin-view/adminUtils";
+
+const stepperButton =
+  "flex h-7 w-7 items-center justify-center text-neutral-700 sm:h-8 sm:w-8 transition hover:bg-neutral-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 disabled:cursor-not-allowed disabled:text-neutral-300 disabled:hover:bg-transparent";
 
 const UserCartItemsContent = ({ cartItem }) => {
   const dispatch = useDispatch();
@@ -58,51 +61,62 @@ const UserCartItemsContent = ({ cartItem }) => {
       : cartItem.price;
 
   return (
-    <div className="flex items-center justify-between w-full border-b py-4">
-      <div className="flex items-center gap-4">
-        <img
-          className="w-20 h-20 object-cover rounded"
-          src={cartItem?.image}
-          alt={cartItem?.title}
-          loading="lazy" 
-        />
-        <div className="flex flex-col">
-          <h3 className="font-semibold text-sm text-gray-900">
+    <div className="flex gap-3 py-3 sm:py-4">
+      <img
+        className="h-16 w-16 shrink-0 rounded-lg bg-neutral-100 object-cover sm:h-20 sm:w-20"
+        src={cartItem?.image}
+        alt={cartItem?.title}
+        loading="lazy"
+      />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="line-clamp-2 text-xs font-medium leading-snug text-neutral-900 sm:text-sm">
             {cartItem?.title}
           </h3>
-          <div className="flex items-center gap-2 mt-2">
+          <button
+            type="button"
+            onClick={() => handleCartItemDelete(cartItem)}
+            className="-mr-1 -mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-neutral-400 transition hover:bg-red-50 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+            aria-label={`Remove ${cartItem?.title} from cart`}
+          >
+            <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+          </button>
+        </div>
+        <p className="mt-0.5 text-[11px] text-neutral-500 sm:text-xs">
+          {formatCurrency(getEffectivePrice)} each
+        </p>
+
+        <div className="mt-auto flex items-center justify-between pt-2">
+          <div className="flex items-center overflow-hidden rounded-lg border border-neutral-300">
             <button
+              type="button"
               onClick={() => handleUpdateQuantity(cartItem, "minus")}
               disabled={cartItem?.quantity === 1}
-              className="h-8 w-8 flex items-center justify-center border rounded-full hover:bg-gray-100 disabled:opacity-50"
+              className={stepperButton}
+              aria-label="Decrease quantity"
             >
-              <Minus className="w-4 h-4" />
+              <Minus className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
-            <span className="text-sm font-medium w-6 text-center">
+            <span
+              className="w-7 text-center text-xs font-medium text-neutral-900 sm:w-8 sm:text-sm"
+              aria-live="polite"
+            >
               {cartItem?.quantity}
             </span>
             <button
+              type="button"
               onClick={() => handleUpdateQuantity(cartItem, "plus")}
-              className="h-8 w-8 flex items-center justify-center border rounded-full hover:bg-gray-100"
+              className={stepperButton}
+              aria-label="Increase quantity"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
-          <p className="text-xs text-gray-600 mt-1">
-            Delivery in <span className="text-green-600">7 days</span>
-          </p>
+          <span className="text-xs font-bold text-neutral-900 sm:text-sm">
+            {formatCurrency(getEffectivePrice * cartItem?.quantity)}
+          </span>
         </div>
-      </div>
-      <div className="flex flex-col items-end gap-2">
-        <span className="text-sm font-semibold text-black">
-          ₹{(getEffectivePrice * cartItem?.quantity).toFixed(2)}
-        </span>
-        <button
-          onClick={() => handleCartItemDelete(cartItem)}
-          className="hover:text-red-600"
-        >
-          <Trash2 className="w-5 h-5" />
-        </button>
       </div>
     </div>
   );

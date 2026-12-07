@@ -1,109 +1,103 @@
-import React, { useState } from "react";
-import { DialogContent } from "../ui/dialog";
-import { Label } from "../ui/label";
-import { Separator } from "../ui/separator";
-import CommonForm from "../common/Form";
-import { Badge } from "../ui/badge";
+import React from "react";
 import { useSelector } from "react-redux";
+import { StatusBadge } from "../admin-view/AdminUI";
+import {
+  formatCurrency,
+  formatDate,
+  shortOrderId,
+} from "../admin-view/adminUtils";
 
-const initialFormData = {
-  Status: "",
-};
+const Row = ({ label, children }) => (
+  <div className="flex items-center justify-between gap-3 py-2 text-xs sm:gap-4 sm:text-sm">
+    <dt className="text-neutral-500">{label}</dt>
+    <dd className="text-right font-medium text-neutral-900">{children}</dd>
+  </div>
+);
+
+const capitalize = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "—");
+
+// Body of the order-details modal (the modal shell lives in Orders.jsx).
 const ShoppingOdersDetails = ({ orderDetails }) => {
-  const [formData, setFormData] = useState(initialFormData);
   const { user } = useSelector((state) => state.auth);
+  const items = Array.isArray(orderDetails?.cartItems)
+    ? orderDetails.cartItems
+    : [];
+  const address = orderDetails?.addressInfo;
 
-  function handleUpdateStatus(event) {
-    event.preventDefault();
-  }
+  if (!orderDetails) return null;
 
   return (
-    <DialogContent className="sm:max-w-[600px] bg-yellow-50">
-      <div className="grid gap-6">
-        <div className="grid gap-2">
-          <div className="flex mt-6  items-center justify-between">
-            <p className="font-medium "> Order Id </p>
-            <Label>{orderDetails?._id}</Label>
-          </div>
-          <div className="flex mt-2  items-center justify-between">
-            <p className="font-medium "> Order Date </p>
-            <Label> {orderDetails?.orderDate.split("T")[0]}</Label>
-          </div>
-          <div className="flex mt-2  items-center justify-between">
-            <p className="font-medium "> Order Price </p>
-            <Label>₹ {orderDetails?.totalAmount}</Label>
-          </div>
-          <div className="flex mt-2  items-center justify-between">
-            <p className="font-medium "> Payment Method </p>
-            <Label> {orderDetails?.paymentMethod}</Label>
-          </div>
-          <div className="flex mt-2  items-center justify-between">
-            <p className="font-medium "> Payment Status </p>
-            <Label> {orderDetails?.paymentStatus}</Label>
-          </div>
-          <div className="flex mt-2  items-center justify-between">
-            <p className="font-medium "> Order Status </p>
-            <Label>
-              <Badge
-                className={`px-3 py-1 hover:bg-orange-600 ${
-                  orderDetails?.orderStatus === "confirmed"
-                    ? "bg-green-500"
-                    : orderDetails?.orderStatus === "rejected"
-                    ? "bg-red-600"
-                    : "bg-orange-400"
-                }`}
-              >
-                {orderDetails?.orderStatus
-                  ? orderDetails.orderStatus.charAt(0).toUpperCase() +
-                    orderDetails.orderStatus.slice(1)
-                  : ""}
-              </Badge>
-            </Label>
-          </div>
+    <div className="grid gap-5 sm:gap-6">
+      <dl className="divide-y divide-neutral-100 rounded-xl border border-neutral-200 px-3 sm:px-4">
+        <Row label="Order ID">{shortOrderId(orderDetails._id)}</Row>
+        <Row label="Placed on">{formatDate(orderDetails.orderDate)}</Row>
+        <Row label="Status">
+          <StatusBadge status={orderDetails.orderStatus} />
+        </Row>
+        <Row label="Payment">
+          {capitalize(orderDetails.paymentMethod)} ·{" "}
+          {capitalize(orderDetails.paymentStatus)}
+        </Row>
+      </dl>
+
+      <section>
+        <h3 className="text-xs font-semibold text-neutral-900 sm:text-sm">
+          Items ({items.length})
+        </h3>
+        <ul className="mt-2 divide-y divide-neutral-100 rounded-xl sm:mt-3 border border-neutral-200">
+          {items.map((item, idx) => (
+            <li
+              key={item?.productId || idx}
+              className="flex items-center gap-2.5 p-2.5 sm:gap-3 sm:p-3"
+            >
+              {item?.image ? (
+                <img
+                  src={item.image}
+                  alt=""
+                  className="h-11 w-11 shrink-0 rounded-lg bg-neutral-100 object-cover sm:h-14 sm:w-14"
+                />
+              ) : (
+                <div className="h-11 w-11 shrink-0 rounded-lg bg-neutral-100 sm:h-14 sm:w-14" />
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="line-clamp-2 text-xs font-medium text-neutral-900 sm:text-sm">
+                  {item?.title}
+                </p>
+                <p className="text-[11px] text-neutral-500 sm:text-xs">
+                  Qty {item?.quantity} × {formatCurrency(item?.price)}
+                </p>
+              </div>
+              <p className="text-xs font-semibold text-neutral-900 sm:text-sm">
+                {formatCurrency((item?.price || 0) * (item?.quantity || 0))}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-3 flex items-baseline justify-between px-1">
+          <span className="text-xs text-neutral-600 sm:text-sm">Order total</span>
+          <span className="text-base font-bold text-neutral-900 sm:text-lg">
+            {formatCurrency(orderDetails.totalAmount)}
+          </span>
         </div>
-        <Separator />
-        <hr></hr>
-        <div className="grid gap-4 ">
-          <div className="grid gap-2">
-            <div className="font-medium">Order Details</div>
-            <ul className="grid gap-3 ">
-              {orderDetails?.cartItems && orderDetails?.cartItems.length > 0
-                ? orderDetails?.cartItems.map((item) => (
-                    <li className="flex items-center justify-between">
-                      <span>Title: {item?.title}</span>
-                      <span>Quantity: {item?.quantity}</span>
-                      <span> Price: ₹ {item?.price}</span>
-                    </li>
-                  ))
-                : null}
-            </ul>
-          </div>
+      </section>
+
+      <section>
+        <h3 className="text-xs font-semibold text-neutral-900 sm:text-sm">Shipping</h3>
+        <div className="mt-2 space-y-0.5 rounded-xl border border-neutral-200 p-3 text-xs sm:mt-3 sm:p-4 sm:text-sm text-neutral-600">
+          {user?.userName && (
+            <p className="font-medium text-neutral-900">{user.userName}</p>
+          )}
+          {address?.address && <p>{address.address}</p>}
+          <p>
+            {[address?.city, address?.pincode].filter(Boolean).join(" – ")}
+          </p>
+          {address?.phone && <p>Phone: {address.phone}</p>}
+          {address?.notes && (
+            <p className="text-neutral-500">Note: {address.notes}</p>
+          )}
         </div>
-        <div className="grid gap-4 ">
-          <div className="grid gap-2">
-            <div className="font-medium">Shipping info</div>
-            <div className="grid gap-0.5 text-muted">
-              <span className="text-black">{user?.userName}</span>
-              <span className="text-black">
-                {orderDetails?.addressInfo?.address}
-              </span>
-              <span className="text-black">
-                {orderDetails?.addressInfo?.city}
-              </span>
-              <span className="text-black">
-                {orderDetails?.addressInfo?.pincode}
-              </span>
-              <span className="text-black">
-                {orderDetails?.addressInfo?.phone}
-              </span>
-              <span className="text-black">
-                {orderDetails?.addressInfo?.notes}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </DialogContent>
+      </section>
+    </div>
   );
 };
 

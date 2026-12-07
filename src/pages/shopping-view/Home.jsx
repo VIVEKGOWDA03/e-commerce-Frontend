@@ -1,84 +1,70 @@
 import React, { useState, useEffect } from "react";
-import b1 from "../../assets/banners/b1.webp";
-import b2 from "../../assets/banners/b2.webp";
-import b3 from "../../assets/banners/b3.webp";
-import b4 from "../../assets/banners/b4.webp";
-import b5 from "../../assets/banners/b5.webp";
-import b6 from "../../assets/banners/b6.webp";
-import { motion } from "framer-motion";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
-
 import {
-  BabyIcon,
+  ArrowRight,
   ChevronLeftIcon,
   ChevronRightIcon,
-  CloudLightning,
-  ShirtIcon,
-  UmbrellaIcon,
-  WatchIcon,
 } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
 import { useDispatch, useSelector } from "react-redux";
+import { Link, useNavigate } from "react-router-dom";
 import {
   fetchAllFilteredProducts,
   fetchProductsDetails,
 } from "@/store/shop/products-slice";
-import ShoppingProductTitle from "./ProductTitle";
-import { useNavigate } from "react-router-dom";
+import ShoppingProductTitle, { ProductCardSkeleton } from "./ProductTitle";
 import { addToCart, fetchCartItems } from "@/store/cart-slice";
 import ProductDetailsDialog from "@/components/shopping-view/productdeatils";
 import { showToast } from "@/lib/toast";
 import { getFeatureImages } from "@/store/common-slice";
-import CustomCard from "@/components/common/CustomCard";
-import Footer from "@/components/shopping-view/Footer";
-import {
-  brandWithImages,
-  categoryWithImages,
-  images,
-  products,
-  settings,
-} from "@/config";
+import { brandWithImages, categoryWithImages } from "@/config";
 import Loading from "@/components/common/Loading";
-import Slider from "react-slick";
-import { HeroParallax } from "@/components/ui/hero-parallax";
+import { btn } from "@/components/admin-view/adminUtils";
+
+// Shown when no banners have been uploaded from the admin "Home banners" page.
+const FALLBACK_POSTERS = [
+  "/assets/imp/s5.webp",
+  "/assets/imp/s4.webp",
+  "/assets/imp/s2.webp",
+];
+
+const SectionHeading = ({ title, action }) => (
+  <div className="mb-3 flex items-end justify-between gap-4 sm:mb-6">
+    <h2 className="text-lg font-bold tracking-tight text-neutral-900 sm:text-2xl">
+      {title}
+    </h2>
+    {action}
+  </div>
+);
 
 const ShoppingHome = () => {
-  // const slides = [b1, b2, b3, b4, b5, b6];
-  // const slides = ["/assets/imp/off3.webp","/assets/imp/off2.png","/assets/imp/off1.jpg",];
-  const slides = [
-    "/assets/imp/s1.webp",
-    "/assets/imp/s2.webp",
-    "/assets/imp/s3.webp",
-    "/assets/imp/s4.webp",
-    "/assets/imp/s5.webp",
-    "/assets/imp/s6.webp",
-  ];
-
   const navigate = useNavigate();
   const [currentIndex, setCurrentIndex] = useState(0);
   const { user } = useSelector((state) => state.auth);
-  const { productList, productDetails } = useSelector(
-    (state) => state.shopProducts
-  );
+  const { productList, productDetails, isLoading: productsLoading } =
+    useSelector((state) => state.shopProducts);
   const { featureImageList } = useSelector((state) => state.commonfeature);
   const { isLoading } = useSelector((state) => state.auth);
 
   const [openDetailsDialog, setOpenDetailsDialog] = useState(false);
 
-  // console.log(productList,"productList");
   const dispatch = useDispatch();
   const [displayProducts, setDisplayProducts] = useState(productList);
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
+  // Banners uploaded by the admin (Home banners page)
+  const banners = (Array.isArray(featureImageList) ? featureImageList : [])
+    .map((item) => item?.image)
+    .filter(Boolean);
+
+  // Function to get random products from the product list
+  const getRandomProducts = (products, count) => {
+    const shuffled = [...products].sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, count);
+  };
+
   useEffect(() => {
     // Function to handle window resize event
     const handleResize = () => setWindowWidth(window.innerWidth);
-
-    // Add event listener for resize
     window.addEventListener("resize", handleResize);
-
-    // Cleanup on component unmount
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
@@ -92,34 +78,23 @@ const ShoppingHome = () => {
       setDisplayProducts(productList);
     }
   }, [windowWidth, productList]);
-  if (isLoading) {
-    return <Loading />;
-  }
-  // Function to get random products from the product list
-  const getRandomProducts = (products, count) => {
-    const shuffled = [...products].sort(() => 0.5 - Math.random());
-    return shuffled.slice(0, count);
-  };
-  // Automatically transition to the next slide every 3 seconds
+
+  // Automatically move to the next banner
   useEffect(() => {
+    if (banners.length < 2) return undefined;
     const interval = setInterval(() => {
-      setCurrentIndex((prevIndex) => (prevIndex + 1) % slides.length);
-    }, 3000);
+      setCurrentIndex((prevIndex) => (prevIndex + 1) % banners.length);
+    }, 4500);
+    return () => clearInterval(interval);
+  }, [banners.length]);
 
-    return () => clearInterval(interval); // Cleanup on component unmount
-  }, [slides.length]);
-
-  // Function to navigate to the next slide
-  const goToNextSlide = () => {
-    setCurrentIndex((prevIndex) => (prevIndex + 1) % slides.length);
-  };
-
-  // Function to navigate to the previous slide
-  const goToPrevSlide = () => {
+  const goToNextSlide = () =>
+    setCurrentIndex((prevIndex) => (prevIndex + 1) % banners.length);
+  const goToPrevSlide = () =>
     setCurrentIndex((prevIndex) =>
-      prevIndex === 0 ? slides.length - 1 : prevIndex - 1
+      prevIndex === 0 ? banners.length - 1 : prevIndex - 1
     );
-  };
+
   function handleNavigateToLisitingPage(getCurrentItem, section) {
     sessionStorage.removeItem("filters");
 
@@ -134,7 +109,6 @@ const ShoppingHome = () => {
   }
 
   function handleGetProductDetails(getCurrentProductId) {
-    // console.log(getCurrentProductId, "getCurrentProductId");
     dispatch(fetchProductsDetails({ id: getCurrentProductId }));
   }
 
@@ -151,7 +125,6 @@ const ShoppingHome = () => {
         quantity: 1,
       })
     ).then((data) => {
-      // console.log(data,"datatatat");
       if (data?.payload?.success) {
         dispatch(fetchCartItems({ userId: user?.id }));
 
@@ -159,6 +132,7 @@ const ShoppingHome = () => {
       }
     });
   }
+
   useEffect(() => {
     if (productDetails !== null) setOpenDetailsDialog(true);
   }, [productDetails]);
@@ -171,169 +145,204 @@ const ShoppingHome = () => {
       })
     );
   }, [dispatch]);
+
   useEffect(() => {
     dispatch(getFeatureImages());
   }, [dispatch]);
+
+  if (isLoading) {
+    return <Loading />;
+  }
+
+  const showProducts = displayProducts && displayProducts.length > 0;
+
   return (
-    <div className="flex flex-col mt-16 min-h-screen">
-      {/* Hero Carousel */}
-      <div className="relative w-full bg-slate-20 bg-gradient-to-t from-[#F3F6D5] via-[#DAF8E3] to-white h-[600px] items-center  lg:h-[91vh]  overflow-hidden">
-        {slides.map((slide, index) => (
-          <img
-            key={index}
-            className={`absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2  max-w-[1220px] lg:w-[90vw]  w-full h-full object-fit transition-opacity duration-1000 ${
-              index === currentIndex ? "opacity-100" : "opacity-0"
-            }`}
-            src={slide}
-            alt={`Slide ${index + 1}`}
-            loading="lazy"
-          />
-        ))}
-
-        {/* Previous Button */}
-        <button
-          onClick={goToPrevSlide}
-          aria-label="Previous Slide"
-          className="absolute top-1/2 left-4 transform -translate-y-1/2 bg-white/80 p-2 rounded-full shadow-md hover:bg-white"
+    <div className="mx-auto w-full max-w-7xl px-3 pb-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
+      {/* Hero */}
+      {banners.length > 0 ? (
+        <section
+          className="relative overflow-hidden rounded-2xl bg-neutral-200"
+          aria-roledescription="carousel"
+          aria-label="Featured offers"
         >
-          <ChevronLeftIcon className="w-6 h-6" />
-        </button>
-
-        {/* Next Button */}
-        <button
-          onClick={goToNextSlide}
-          aria-label="Next Slide"
-          className="absolute top-1/2 right-4 transform -translate-y-1/2 bg-white/80 p-2 rounded-full shadow-md hover:bg-white"
-        >
-          <ChevronRightIcon className="w-6 h-6" />
-        </button>
-      </div>
-
-      {/* Categories Section */}
-      <section className="py-12 bg-gray-5 bg-custom-gradien bg-gradient-to-b from-[#F3F6D5] via-[#DAF8E3] to-white">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl  font-bold font-cairoPlay text-center mb-8">
-            Shop By Category
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-6 gap-4">
-            {categoryWithImages.map((categoryItem) => (
-              <Card
-                onClick={() =>
-                  handleNavigateToLisitingPage(categoryItem, "Category")
-                }
-                key={categoryItem.id}
-                className="cursor-pointer hover:shadow-lg transition-shadow"
-              >
-                <CardContent className="flex bg-slate-20 flex-col items-center justify-center p-6">
-                  <img
-                    src={categoryItem.image}
-                    alt={`${categoryItem.label} icon`}
-                    style={{
-                      width: `${categoryItem.size.width}px`,
-                      height: `${categoryItem.size.height}px`,
-                    }}
-                    className="  object-contain"
-                    loading="lazy"
-                  />
-                  <span className="font-bold font-roboto">
-                    {categoryItem.label}
-                  </span>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-      {/* <img src="/assets/alert/banner1.svg"
-          alt="Image"/> */}
-      {/* <motion.div
-        style={{ overflow: "hidden", width: "100%" }} // Container to hide overflow
-      >
-        <motion.img
-          src={an2}
-          alt="Image"
-          style={{ width: "200px" }} // Adjust the width as needed
-          initial={{ x: "-100vw" }} // Start position (off-screen left)
-          animate={{
-            x: ["-100vw", "100vw"], // Move from left to right across the full width of the screen
-          }}
-          transition={{
-            duration: 5, // Time it takes to move from left to right
-            repeat: Infinity,
-            // repeatType: 'reverse',
-            ease: "easeInOut",
-          }}
-        />
-      </motion.div> */}
-      <section className="py-12 bg-gray-10 bg-gradient-to-t from-[#F3F6D5] via-[#DAF8E3] to-white">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center font-cairoPlay mb-8">
-            Shop By Brand
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-6 gap-4">
-            {brandWithImages.map((brandItem) => (
-              <Card
-                onClick={() => handleNavigateToLisitingPage(brandItem, "Brand")}
-                key={brandItem.id}
-                className="cursor-pointer hover:shadow-lg transition-shadow"
-              >
-                <CardContent className="flex flex-col items-center justify-center p-6">
-                  <img
-                    src={brandItem.image}
-                    alt={`${brandItem.label} logo`}
-                    className="w-12 h-12 mb-4 object-contain"
-                    loading="lazy"
-                  />
-                  <span className="font-bold">{brandItem.label}</span>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className="py-10   xs:bloc hidden ">
-        <p className="text-black mb-5 font-roboto w-full flex justify-center text-4xl ">
-          Shop for men gear{" "}
-        </p>
-        <Slider {...settings}>
-          {images.map((imgPath, index) => (
-            <div key={index} className="flex justify-center">
+          <div className="relative h-[150px] sm:h-[340px] lg:h-[460px]">
+            {banners.map((src, index) => (
               <img
-                src={imgPath}
-                alt={`Slide ${index + 1}`}
-                className="w-full xs:h-[220px] h-[480px] object-fit px-"
-                loading="lazy"
+                key={src + index}
+                src={src}
+                alt={`Offer ${index + 1}`}
+                loading={index === 0 ? "eager" : "lazy"}
+                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+                  index === currentIndex ? "opacity-100" : "opacity-0"
+                }`}
+                aria-hidden={index !== currentIndex}
               />
-            </div>
-          ))}
-        </Slider>
-      </section>
-      <HeroParallax className=" bg-[#E3F7DE]" products={products} />
-
-      <section className="py-12 bg-purple-40 ">
-        <div className="containe mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-8">
-            New & Featured
-          </h2>
-          <div className="grid  grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xs:gap-2 gap-6">
-            {displayProducts && displayProducts.length > 0
-              ? displayProducts.map((productItem) => (
-                  <ShoppingProductTitle
-                    key={productItem._id} // Assuming productItem has an 'id' property
-                    handleGetProductDetails={handleGetProductDetails}
-                    product={productItem}
-                    classNameFooter={"xs:hidden"}
-                    handleAddtoCart={handleAddtoCart}
-                  />
-                ))
-              : null}
+            ))}
           </div>
+
+          {banners.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={goToPrevSlide}
+                aria-label="Previous slide"
+                className="absolute left-2 top-1/2 flex h-8 w-8 -translate-y-1/2 sm:left-3 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/90 text-neutral-900 shadow transition hover:bg-white focus:outline-none focus-visible:ring-4 focus-visible:ring-yellow-400/50"
+              >
+                <ChevronLeftIcon className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={goToNextSlide}
+                aria-label="Next slide"
+                className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 sm:right-3 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/90 text-neutral-900 shadow transition hover:bg-white focus:outline-none focus-visible:ring-4 focus-visible:ring-yellow-400/50"
+              >
+                <ChevronRightIcon className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+              </button>
+              <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1.5 sm:bottom-3 sm:gap-2">
+                {banners.map((src, index) => (
+                  <button
+                    key={src + index}
+                    type="button"
+                    onClick={() => setCurrentIndex(index)}
+                    aria-label={`Go to slide ${index + 1}`}
+                    aria-current={index === currentIndex}
+                    className={`h-1.5 rounded-full transition-all sm:h-2 ${
+                      index === currentIndex
+                        ? "w-5 bg-yellow-400 sm:w-6"
+                        : "w-1.5 bg-white/70 hover:bg-white sm:w-2"
+                    }`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </section>
+      ) : (
+        <section className="grid items-center gap-6 overflow-hidden rounded-xl bg-neutral-900 p-5 text-white sm:gap-8 sm:rounded-2xl sm:p-10 lg:grid-cols-2">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-yellow-400 sm:text-sm">
+              New season
+            </p>
+            <h1 className="mt-2 text-2xl font-bold leading-tight sm:mt-3 sm:text-5xl">
+              New styles,
+              <br />
+              made for you.
+            </h1>
+            <p className="mt-2 max-w-md text-sm text-neutral-300 sm:mt-4 sm:text-base">
+              Fresh fashion for men, women and kids. Find your next favourite
+              piece.
+            </p>
+            <Link
+              to="/shop/listing"
+              className={`${btn.primary} mt-4 h-9 px-4 text-sm sm:mt-7 sm:h-12 sm:px-6 sm:text-base`}
+            >
+              Shop now
+              <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="hidden grid-cols-3 gap-3 lg:grid">
+            {FALLBACK_POSTERS.map((src, i) => (
+              <img
+                key={src}
+                src={src}
+                alt=""
+                loading="lazy"
+                className={`aspect-[3/4] w-full rounded-xl object-cover ${
+                  i === 1 ? "translate-y-6" : ""
+                }`}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Categories */}
+      <section className="mt-7 sm:mt-10">
+        <SectionHeading title="Shop by category" />
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6">
+          {categoryWithImages.map((categoryItem) => (
+            <button
+              type="button"
+              onClick={() =>
+                handleNavigateToLisitingPage(categoryItem, "Category")
+              }
+              key={categoryItem.id}
+              className="group flex flex-col items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white p-3 transition hover:-translate-y-0.5 sm:gap-3 sm:p-5 hover:border-neutral-300 hover:shadow-md focus:outline-none focus-visible:ring-4 focus-visible:ring-yellow-400/40"
+            >
+              <img
+                src={categoryItem.image}
+                alt=""
+                loading="lazy"
+                className="h-10 w-auto object-contain transition group-hover:scale-105 sm:h-16"
+              />
+              <span className="text-xs font-semibold text-neutral-900 sm:text-sm">
+                {categoryItem.label}
+              </span>
+            </button>
+          ))}
         </div>
-        {/* <CustomCard title="title" productImage={productList?.im} /> */}
       </section>
-      <footer>
-        <Footer className="w-full" />
-      </footer>
+
+      {/* Brands */}
+      <section className="mt-8 sm:mt-12">
+        <SectionHeading title="Shop by brand" />
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6">
+          {brandWithImages.map((brandItem) => (
+            <button
+              type="button"
+              onClick={() => handleNavigateToLisitingPage(brandItem, "Brand")}
+              key={brandItem.id}
+              aria-label={`Shop ${brandItem.label}`}
+              className="flex h-14 items-center justify-center rounded-xl border border-neutral-200 bg-white p-3 sm:h-24 sm:p-4 transition hover:border-neutral-300 hover:shadow-md focus:outline-none focus-visible:ring-4 focus-visible:ring-yellow-400/40"
+            >
+              <img
+                src={brandItem.image}
+                alt={`${brandItem.label} logo`}
+                loading="lazy"
+                className="h-8 w-8 object-contain sm:h-12 sm:w-12"
+              />
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Featured products */}
+      <section className="mt-8 sm:mt-12">
+        <SectionHeading
+          title="New & featured"
+          action={
+            <Link
+              to="/shop/listing"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-800 hover:text-neutral-950 sm:text-sm"
+            >
+              View all
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          }
+        />
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+          {showProducts
+            ? displayProducts.map((productItem) => (
+                <ShoppingProductTitle
+                  key={productItem._id}
+                  handleGetProductDetails={handleGetProductDetails}
+                  product={productItem}
+                  handleAddtoCart={handleAddtoCart}
+                />
+              ))
+            : productsLoading
+            ? Array.from({ length: 8 }).map((_, i) => (
+                <ProductCardSkeleton key={i} />
+              ))
+            : null}
+        </div>
+        {!showProducts && !productsLoading && (
+          <p className="py-10 text-center text-sm text-neutral-500">
+            No products available right now. Please check back soon.
+          </p>
+        )}
+      </section>
+
       <ProductDetailsDialog
         open={openDetailsDialog}
         setOpen={setOpenDetailsDialog}
