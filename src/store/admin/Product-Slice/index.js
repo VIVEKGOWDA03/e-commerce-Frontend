@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axios from "axios"; // Ensure axios is imported
+import api from "@/lib/api";
 
 const initialState = {
   isLoading: false,
@@ -8,13 +8,11 @@ const initialState = {
 };
 
 // Add new product
-const baseUrl = import.meta.env.VITE_SHOP_APP_API_BASE_URL;
-
 export const addNewProduct = createAsyncThunk(
   "/products/addnewproduct", // Change action name to be unique
   async (formdata) => {
-    const result = await axios.post(
-      ` ${baseUrl}/api/admin/products/add`,
+    const result = await api.post(
+      "/api/admin/products/add",
       formdata,
       {
         headers: {
@@ -30,10 +28,7 @@ export const addNewProduct = createAsyncThunk(
 export const fetchAllProduct = createAsyncThunk(
   "/products/fetchallproducts", // Change action name to be unique
   async () => {
-    const result = await axios.get(
-      ` ${baseUrl}/api/admin/products/get`,
-
-    );
+    const result = await api.get("/api/admin/products/get");
     return result?.data;
   }
 );
@@ -42,8 +37,8 @@ export const fetchAllProduct = createAsyncThunk(
 export const editProduct = createAsyncThunk(
   "/products/editproduct", // Change action name to be unique
   async ({ formData, id }) => {
-    const result = await axios.put(
-      ` ${baseUrl}/api/admin/products/edit/${id}`,
+    const result = await api.put(
+      `/api/admin/products/edit/${id}`,
       formData,
       {
         headers: {
@@ -59,9 +54,7 @@ export const editProduct = createAsyncThunk(
 export const deleteProduct = createAsyncThunk(
   "/products/deleteproduct", // Change action name to be unique
   async ({ id }) => {
-    const result = await axios.delete(
-      ` ${baseUrl}/api/admin/products/delete/${id}`
-    );
+    const result = await api.delete(`/api/admin/products/delete/${id}`);
     return result?.data;
   }
 );

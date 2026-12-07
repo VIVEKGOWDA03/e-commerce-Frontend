@@ -15,7 +15,6 @@ const ProductDetailsDialog = ({ setOpen, open, productDetails }) => {
   const [reviewMsg, setreviewMsg] = useState("");
   const [rating, setRating] = useState(0);
   const { reviews } = useSelector((state) => state.shopReview);
-  const { user } = useSelector((state) => state.auth);
   const { cartItems } = useSelector((state) => state.shopCart);
 
   const handleRatingChange = (getRating) => setRating(getRating);
@@ -32,13 +31,12 @@ const ProductDetailsDialog = ({ setOpen, open, productDetails }) => {
 
     dispatch(
       addToCart({
-        userId: user?.id,
         productId: getCurrentProductId,
         quantity: 1,
       })
     ).then((data) => {
       if (data?.payload?.success) {
-        dispatch(fetchCartItems({ userId: user?.id }));
+        dispatch(fetchCartItems());
         showToast("Product added to cart", "success");
       }
     });
@@ -54,8 +52,6 @@ const ProductDetailsDialog = ({ setOpen, open, productDetails }) => {
   const handleAddReview = () => {
     const formData = {
       productId: productDetails?._id,
-      userId: user?.id,
-      userName: user?.userName,
       reviewMessage: reviewMsg,
       reviewValue: rating,
     };

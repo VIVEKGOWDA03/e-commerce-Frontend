@@ -21,7 +21,6 @@ const ShoppingListingPage = () => {
     (state) => state.shopProducts
   );
   const { cartItems } = useSelector((state) => state.shopCart);
-  const { user } = useSelector((state) => state.auth);
 
   const [filters, setFilters] = useState({});
   const [sort, setSort] = useState(null);
@@ -62,13 +61,12 @@ const ShoppingListingPage = () => {
     }
     dispatch(
       addToCart({
-        userId: user?.id,
         productId: getCurrentProductId,
         quantity: 1,
       })
     ).then((data) => {
       if (data?.payload?.success) {
-        dispatch(fetchCartItems({ userId: user?.id }));
+        dispatch(fetchCartItems());
 
         showToast("Product added to cart", "success");
       }

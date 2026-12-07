@@ -1,16 +1,15 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axios from "axios";
+import api from "@/lib/api";
 
 const initialState = {
   isLoading: false,
   reviews: [],
 };
-const baseUrl = import.meta.env.VITE_SHOP_APP_API_BASE_URL;
 
 export const addReview = createAsyncThunk(
   "/review/addReview",
   async ({ formData }) => {
-    const result = await axios.post(`${baseUrl}/api/shop/review/add`, formData);
+    const result = await api.post("/api/shop/review/add", formData);
     return result?.data;
   }
 );
@@ -19,7 +18,7 @@ export const getReview = createAsyncThunk(
   "/review/getReview",
   async ({ id }) => {
     console.log("Fetching reviews for product ID:", id); // Debugging
-    const result = await axios.get(`${baseUrl}/api/shop/review/${id}`);
+    const result = await api.get(`/api/shop/review/${id}`);
     console.log("API response:", result?.data); // Debugging
     return result?.data;
   }

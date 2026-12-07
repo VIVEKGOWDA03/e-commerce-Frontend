@@ -1,9 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import axios from "axios";
+import api from "@/lib/api";
 import { AlertCircle, Loader2, UploadCloud } from "lucide-react";
 import { btn } from "./adminUtils";
-
-const baseUrl = import.meta.env.VITE_SHOP_APP_API_BASE_URL;
 
 const ProductImageUploade = ({
   imageFile,
@@ -57,8 +55,9 @@ const ProductImageUploade = ({
       try {
         const data = new FormData();
         data.append("my_file", imageFile);
-        const response = await axios.post(
-          `${baseUrl}/api/admin/products/upload-image`,
+        // FormData: axios sets the multipart Content-Type (with boundary) itself.
+        const response = await api.post(
+          "/api/admin/products/upload-image",
           data
         );
         if (cancelled) return;

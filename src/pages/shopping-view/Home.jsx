@@ -114,19 +114,18 @@ const ShoppingHome = () => {
 
   function handleAddtoCart(getCurrentProductId) {
     if (!user?.id) {
-      console.log("User is not logged in or userId is missing");
+      console.log("User is not logged in");
       return;
     }
 
     dispatch(
       addToCart({
-        userId: user?.id,
         productId: getCurrentProductId,
         quantity: 1,
       })
     ).then((data) => {
       if (data?.payload?.success) {
-        dispatch(fetchCartItems({ userId: user?.id }));
+        dispatch(fetchCartItems());
 
         showToast("Product added to cart", "success");
       }

@@ -13,7 +13,6 @@ const ShoppingCheckoutPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { cartItems } = useSelector((state) => state.shopCart);
-  const { user } = useSelector((state) => state.auth);
   const { approvalUrl, isLoading } = useSelector((state) => state.shopOrder);
 
   const [currentSelectedAddres, setCurrentSelectedAddress] = useState(null);
@@ -46,7 +45,6 @@ const ShoppingCheckoutPage = () => {
     }
 
     const orderData = {
-      userId: user?.id,
       cartId: cartItems?._id,
       cartItems: items.map((item) => ({
         productId: item?.productId,

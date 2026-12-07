@@ -1,17 +1,18 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axios from "axios";
+import api from "@/lib/api";
 
 const initialState = {
   isLoading: false,
   searchResults: [],
 };
 
-const baseUrl = import.meta.env.VITE_SHOP_APP_API_BASE_URL;
 
 export const getSearchResults = createAsyncThunk(
   "/search/getSearchResults",
   async ({ keyword }) => {
-    const result = await axios.get(`${baseUrl}/api/shop/search/${keyword}`);
+    const result = await api.get(
+      `/api/shop/search/${encodeURIComponent(keyword)}`
+    );
     return result?.data;
   }
 );

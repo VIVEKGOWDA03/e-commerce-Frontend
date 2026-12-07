@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axios from "axios";
+import api from "@/lib/api";
 
 const initialState = {
   isLoading: false,
@@ -7,16 +7,15 @@ const initialState = {
   error: null,
 };
 
-const baseUrl = import.meta.env.VITE_SHOP_APP_API_BASE_URL;
 
 export const getFeatureImages = createAsyncThunk(
   "feature/getFeatureImages",
   async (_, { rejectWithValue }) => {
     try {
-      const result = await axios.get(`${baseUrl}/api/common/feature/get`);
+      const result = await api.get("/api/common/feature/get");
       return result?.data;
     } catch (error) {
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(error.response?.data);
     }
   }
 );
@@ -25,10 +24,10 @@ export const addFeatureImages = createAsyncThunk(
   "feature/addFeatureImages",
   async (image, { rejectWithValue }) => {
     try {
-      const result = await axios.post(`${baseUrl}/api/common/feature/add`, image);
+      const result = await api.post("/api/common/feature/add", image);
       return result?.data;
     } catch (error) {
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(error.response?.data);
     }
   }
 );
@@ -37,10 +36,10 @@ export const deleteFeatureImage = createAsyncThunk(
   "feature/deleteFeatureImage",
   async (id, { rejectWithValue }) => {
     try {
-      const result = await axios.delete(`${baseUrl}/api/common/feature/delete/${id}`);
+      const result = await api.delete(`/api/common/feature/delete/${id}`);
       return result?.data;
     } catch (error) {
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(error.response?.data);
     }
   }
 );

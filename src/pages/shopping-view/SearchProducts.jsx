@@ -22,7 +22,6 @@ const SearchProducts = () => {
   const dispatch = useDispatch();
   const { searchResults } = useSelector((state) => state.shopSearch);
   const { cartItems } = useSelector((state) => state.shopCart);
-  const { user } = useSelector((state) => state.auth);
   const { productDetails } = useSelector((state) => state.shopProducts);
   const [openDetailsDialog, setOpenDetailsDialog] = useState(false);
   const results = Array.isArray(searchResults) ? searchResults : [];
@@ -47,13 +46,12 @@ const SearchProducts = () => {
     }
     dispatch(
       addToCart({
-        userId: user?.id,
         productId: getCurrentProductId,
         quantity: 1,
       })
     ).then((data) => {
       if (data?.payload?.success) {
-        dispatch(fetchCartItems({ userId: user?.id }));
+        dispatch(fetchCartItems());
 
         showToast("Product added to cart", "success");
       }

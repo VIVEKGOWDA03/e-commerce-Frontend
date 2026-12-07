@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axios from "axios";
+import api from "@/lib/api";
 
 const initialState = {
   isLoading: false,
@@ -7,12 +7,11 @@ const initialState = {
   orderDetails: null,
 };
 
-const baseUrl = import.meta.env.VITE_SHOP_APP_API_BASE_URL;
 
 export const getAllOrdersForAdmin = createAsyncThunk(
   "/orders/getAllOrdersForAdmin",
   async () => {
-    const response = await axios.get(`${baseUrl}/api/admin/orders/get`, {});
+    const response = await api.get("/api/admin/orders/get");
     return response.data;
   }
 );
@@ -20,7 +19,7 @@ export const getAllOrdersForAdmin = createAsyncThunk(
 export const getOrderDetailsForAdmin = createAsyncThunk(
   "/orders/getOrderDetailsForAdmin",
   async ({ id }) => {
-    const response = await axios.get(`${baseUrl}/api/admin/orders/details/${id}`, {});
+    const response = await api.get(`/api/admin/orders/details/${id}`);
     return response.data;
   }
 );
@@ -28,7 +27,7 @@ export const getOrderDetailsForAdmin = createAsyncThunk(
 export const updateOrderStatus = createAsyncThunk(
   "/orders/updateOrderStatus",
   async ({ id, orderStatus }) => {
-    const response = await axios.put(`${baseUrl}/api/admin/orders/update/${id}`, {
+    const response = await api.put(`/api/admin/orders/update/${id}`, {
       orderStatus,
     });
     return response.data;

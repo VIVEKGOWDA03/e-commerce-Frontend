@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axios from "axios";
+import api from "@/lib/api";
 
 // Initial state
 const initialState = {
@@ -9,16 +9,13 @@ const initialState = {
   error: null,
   token: null,
 };
-const baseUrl = import.meta.env.VITE_SHOP_APP_API_BASE_URL;
 
 // Async thunk for registration
 export const registerUser = createAsyncThunk(
   "/auth/register",
   async (formData, { rejectWithValue }) => {
     try {
-      const response = await axios.post(`${baseUrl}/api/auth/register`, formData, {
-        withCredentials: true,
-      });
+      const response = await api.post("/api/auth/register", formData);
       return response.data; // Return the response data (e.g., success message)
     } catch (error) {
       return rejectWithValue(
@@ -36,9 +33,7 @@ export const loginUser = createAsyncThunk(
   "/auth/login",
   async (formData, { rejectWithValue }) => {
     try {
-      const response = await axios.post(`${baseUrl}/api/auth/login`, formData, {
-        withCredentials: true,
-      });
+      const response = await api.post("/api/auth/login", formData);
       return response.data;
     } catch (error) {
       return rejectWithValue(
@@ -53,11 +48,7 @@ export const loginUser = createAsyncThunk(
 
 // Async thunk for logout
 export const logoutUser = createAsyncThunk("/auth/logout", async () => {
-  const response = await axios.post(
-    `${baseUrl}/api/auth/logout`,
-    {},
-    { withCredentials: true }
-  );
+  const response = await api.post("/api/auth/logout");
   return response.data;
 });
 
@@ -73,12 +64,11 @@ export const logoutUser = createAsyncThunk("/auth/logout", async () => {
 //   return response.data;
 // });
 
-export const checkAuth = createAsyncThunk("/auth/checkauth", async (token, { rejectWithValue }) => {
+export const checkAuth = createAsyncThunk("/auth/checkauth", async (_, { rejectWithValue }) => {
   try {
-    const response = await axios.get(`${baseUrl}/api/auth/check-auth`, {
-      withCredentials: true,
+    // The api interceptor adds the Authorization header; only the cache hint stays.
+    const response = await api.get("/api/auth/check-auth", {
       headers: {
-        Authorization: `Bearer ${token}`,
         "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
       },
     });

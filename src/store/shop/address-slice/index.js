@@ -1,16 +1,15 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axios from "axios";
+import api from "@/lib/api";
 
 const initialState = {
   isLoading: false,
   addressList: [],
 };
-const baseUrl = import.meta.env.VITE_SHOP_APP_API_BASE_URL;
 
 export const addNewAddress = createAsyncThunk(
   "/addresses/addNewAddress",
   async (formData) => {
-    const response = await axios.post(`${baseUrl}/api/shop/address/add`, formData);
+    const response = await api.post("/api/shop/address/add", formData);
 
     return response.data;
   }
@@ -18,17 +17,17 @@ export const addNewAddress = createAsyncThunk(
 
 export const fetchAllAddress = createAsyncThunk(
   "/addresses/fetchAllAddress",
-  async ({userId}) => {
-    const response = await axios.get(`${baseUrl}/api/shop/address/get/${userId}`);
+  async () => {
+    const response = await api.get("/api/shop/address/get");
 
     return response.data;
   }
 );
 export const editAddress = createAsyncThunk(
   "/addresses/editAddress",
-  async ({userId, addressId, formData}) => {
-    const response = await axios.put(
-      `${baseUrl}/api/shop/address/edit/${userId}/${addressId}`,
+  async ({ addressId, formData }) => {
+    const response = await api.put(
+      `/api/shop/address/edit/${addressId}`,
       formData
     );
 
@@ -37,10 +36,8 @@ export const editAddress = createAsyncThunk(
 );
 export const deleteAddress = createAsyncThunk(
   "/addresses/deleteAddress",
-  async ({userId, addressId}) => {
-    const response = await axios.delete(
-      `${baseUrl}/api/shop/address/delete/${userId}/${addressId}`
-    );
+  async ({ addressId }) => {
+    const response = await api.delete(`/api/shop/address/delete/${addressId}`);
 
     return response.data;
   }

@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "@/lib/api";
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
 // Initial state for the cart
@@ -9,15 +9,12 @@ const initialState = {
   isLoading: false,
 };
 
-// Base URL for API requests
-const baseUrl = import.meta.env.VITE_SHOP_APP_API_BASE_URL;
-
 // Async action to add an item to the cart
 export const addToCart = createAsyncThunk(
   "cart/addToCart",
-  async ({ userId, productId, quantity }) => {
-    const response = await axios.post(`${baseUrl}/api/shop/cart/add`, {
-      userId,
+  async ({ productId, quantity }) => {
+    // The user comes from the token on the server, not from the body.
+    const response = await api.post("/api/shop/cart/add", {
       productId,
       quantity,
     });
@@ -27,28 +24,24 @@ export const addToCart = createAsyncThunk(
 
 export const fetchCartItems = createAsyncThunk(
   "cart/fetchCartItems",
-  async ({ userId }) => {
-    // console.log("Fetching cart for userId (dynamic):", userId);
-    const response = await axios.get(`${baseUrl}/api/shop/cart/get/${userId}`);
+  async () => {
+    const response = await api.get("/api/shop/cart/get");
     return response.data;
   }
 );
 
 export const deleteCartItems = createAsyncThunk(
   "cart/deleteCartItems ",
-  async ({ userId, productId }) => {
-    const response = await axios.delete(
-      `${baseUrl}/api/shop/cart/${userId}/${productId}`
-    );
+  async ({ productId }) => {
+    const response = await api.delete(`/api/shop/cart/${productId}`);
     return response.data;
   }
 );
 
 export const updateCartItems = createAsyncThunk(
   "cart/updateCartItems ",
-  async ({ userId, productId, quantity }) => {
-    const response = await axios.put(`${baseUrl}/api/shop/cart/update-cart`, {
-      userId,
+  async ({ productId, quantity }) => {
+    const response = await api.put("/api/shop/cart/update-cart", {
       productId,
       quantity,
     });
@@ -101,8 +94,6 @@ const shoppingCartSlice = createSlice({
       })
       .addCase(updateCartItems.rejected, (state) => {
         state.isLoading = false;
-        console.log(action.payload, " action.payload.data");
-
         state.cartItems = [];
       })
       // deleteCartItems

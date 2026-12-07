@@ -10,13 +10,12 @@ const stepperButton =
 
 const UserCartItemsContent = ({ cartItem }) => {
   const dispatch = useDispatch();
-  const { user } = useSelector((state) => state.auth);
   const { cartItems } = useSelector((state) => state.shopCart);
   const { productList } = useSelector((state) => state.shopProducts);
 
   const handleCartItemDelete = (getCartItem) => {
     dispatch(
-      deleteCartItems({ userId: user?.id, productId: getCartItem?.productId })
+      deleteCartItems({ productId: getCartItem?.productId })
     ).then((data) => {
       if (data?.payload?.success) {
         showToast("Item removed from cart", "success");
@@ -41,7 +40,6 @@ const UserCartItemsContent = ({ cartItem }) => {
 
     dispatch(
       updateCartItems({
-        userId: user?.id,
         productId: getCartItem?.productId,
         quantity:
           typeOfAction === "plus"

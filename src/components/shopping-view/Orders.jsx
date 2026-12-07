@@ -25,7 +25,6 @@ const ShoppingOrders = () => {
   const [openDetailsDialog, setOpenDetailsDailog] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { user } = useSelector((state) => state.auth);
   const { orderList, orderDetails, isLoading } = useSelector(
     (state) => state.shopOrder
   );
@@ -41,7 +40,7 @@ const ShoppingOrders = () => {
   }
 
   useEffect(() => {
-    dispatch(getAllOrdersByUser({ userId: user?.id }));
+    dispatch(getAllOrdersByUser());
   }, [dispatch]);
 
   useEffect(() => {

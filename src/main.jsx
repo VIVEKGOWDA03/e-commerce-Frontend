@@ -23,13 +23,27 @@ import { Toaster } from "./components/ui/toaster";
 import CustomToast from "./components/ui/CustomToast";
 import { useSelector } from "react-redux";
 import { useEffect } from "react";
-import { checkAuth } from "./store/auth-slice";
+import { checkAuth, resetTokenAndCredentials } from "./store/auth-slice";
+import { setUnauthorizedHandler } from "./lib/api";
 import { Skeleton } from "@/components/ui/skeleton";
 import PaypalReturnPage from "./components/shopping-view/paypal-return";
 import PaymentSuccess from "./components/shopping-view/payment-success";
 import SearchProducts from "./pages/shopping-view/SearchProducts";
 import AdminFeatures from "./pages/admin-view/Features";
 import { Loader } from "lucide-react";
+
+// Any 401 from the API (except a failed login) means the token is missing,
+// invalid or expired. Registered here, before the app renders, so api.js never
+// has to import the store (avoids a circular import).
+setUnauthorizedHandler(() => {
+  // Drop the stale token so a reload doesn't retry it.
+  sessionStorage.removeItem("token");
+  // Several requests can fail at once; only reset the session the first time.
+  if (store.getState().auth.isAuthenticated) {
+    store.dispatch(resetTokenAndCredentials());
+    // CheckAuth then redirects to /auth/login on its own.
+  }
+});
 
 // This is a functional component that retrieves the authentication state from the store
 const RoutesWithAuth = () => {

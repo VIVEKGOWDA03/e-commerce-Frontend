@@ -23,7 +23,6 @@ const initialAddressFormData = {
 const Address = ({ setCurrentSelectedAddress, selectedId }) => {
   const [formData, setFormData] = useState(initialAddressFormData);
   const dispatch = useDispatch();
-  const { user } = useSelector((state) => state.auth);
   const { addressList } = useSelector((state) => state.shopAddress);
   const [currentEditedId, setCurrentEditedId] = useState(null);
   const addresses = Array.isArray(addressList) ? addressList : [];
@@ -39,13 +38,12 @@ const Address = ({ setCurrentSelectedAddress, selectedId }) => {
     currentEditedId !== null
       ? dispatch(
           editAddress({
-            userId: user?.id,
             addressId: currentEditedId,
             formData,
           })
         ).then((data) => {
           if (data?.payload?.success) {
-            dispatch(fetchAllAddress({ userId: user?.id }));
+            dispatch(fetchAllAddress());
             setCurrentEditedId(null);
             setFormData(initialAddressFormData);
             showToast("Address edited successfully!", "success");
@@ -54,11 +52,10 @@ const Address = ({ setCurrentSelectedAddress, selectedId }) => {
       : dispatch(
           addNewAddress({
             ...formData,
-            userId: user?.id,
           })
         ).then((data) => {
           if (data?.payload?.success) {
-            dispatch(fetchAllAddress({ userId: user?.id }));
+            dispatch(fetchAllAddress());
             setFormData(initialAddressFormData);
             showToast("Address added successfully!", "success");
           }
@@ -67,10 +64,10 @@ const Address = ({ setCurrentSelectedAddress, selectedId }) => {
 
   function handleDeleteAddress(getCurrentAddress) {
     dispatch(
-      deleteAddress({ userId: user?.id, addressId: getCurrentAddress?._id })
+      deleteAddress({ addressId: getCurrentAddress?._id })
     ).then((data) => {
       if (data?.payload?.success) {
-        dispatch(fetchAllAddress({ userId: user?.id }));
+        dispatch(fetchAllAddress());
         showToast("Address deleted successfully!", "warning");
       }
     });
@@ -87,7 +84,7 @@ const Address = ({ setCurrentSelectedAddress, selectedId }) => {
       notes: getCurrentAddress?.notes || "",
     });
 
-    dispatch(fetchAllAddress({ userId: user?.id }));
+    dispatch(fetchAllAddress());
   }
 
   function cancelEdit() {
@@ -102,7 +99,7 @@ const Address = ({ setCurrentSelectedAddress, selectedId }) => {
   }
 
   useEffect(() => {
-    dispatch(fetchAllAddress({ userId: user?.id }));
+    dispatch(fetchAllAddress());
   }, [dispatch]);
 
   const editing = currentEditedId !== null;

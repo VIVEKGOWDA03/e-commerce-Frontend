@@ -58,7 +58,7 @@ const ShoppingHeader = () => {
 
   useEffect(() => {
     if (user?.id) {
-      dispatch(fetchCartItems({ userId: user?.id }));
+      dispatch(fetchCartItems());
     }
   }, [dispatch, user?.id]);
 
